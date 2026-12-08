@@ -1,0 +1,153 @@
+body {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.c-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.75rem;
+  transition: box-shadow 150ms var(--ease-out-expo);
+}
+
+.c-card:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.c-badge--buy,
+.c-badge--sell,
+.c-badge--hold {
+  display: inline-block;
+  padding: 0.15em 0.6em;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: 1px solid currentColor;
+}
+
+.c-badge--buy {
+  color: color-mix(in srgb, var(--signal-buy) 70%, black);
+  background: color-mix(in srgb, var(--signal-buy) 12%, var(--bg-card));
+}
+
+.c-badge--sell {
+  color: color-mix(in srgb, var(--signal-sell) 70%, black);
+  background: color-mix(in srgb, var(--signal-sell) 12%, var(--bg-card));
+}
+
+.c-badge--hold {
+  color: color-mix(in srgb, var(--signal-hold) 70%, black);
+  background: color-mix(in srgb, var(--signal-hold) 12%, var(--bg-card));
+}
+
+[data-bs-theme="dark"] .c-badge--buy {
+  color: color-mix(in srgb, var(--signal-buy) 75%, white);
+}
+
+[data-bs-theme="dark"] .c-badge--sell {
+  color: color-mix(in srgb, var(--signal-sell) 75%, white);
+}
+
+[data-bs-theme="dark"] .c-badge--hold {
+  color: color-mix(in srgb, var(--signal-hold) 75%, white);
+}
+
+.c-range {
+  position: relative;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--border-subtle);
+}
+
+.c-range__marker {
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--text-primary);
+  transform: translate(-50%, -50%);
+}
+
+.c-pulse-dot {
+  position: relative;
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--signal-buy);
+}
+
+.c-pulse-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: inherit;
+  animation: pulse 2.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+tbody tr {
+  transition: background-color 150ms ease;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+#scrip-dialog {
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.75rem;
+  background: var(--bg-card);
+  color: var(--text-primary);
+}
+
+#scrip-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+}
+
+#dialog-chart-wrap {
+  min-height: 220px;
+}
+
+@media (max-width: 767.98px) {
+  #screener-table th:first-child,
+  #screener-table td:first-child {
+    position: sticky;
+    left: 0;
+    background: var(--bg-card);
+    z-index: 1;
+  }
+
+  #screener-table {
+    overflow-x: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

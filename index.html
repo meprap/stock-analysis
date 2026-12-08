@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="NEPSE 30-day technical signal screener with momentum Top 10 and a Nepal P&L calculator.">
+  <title>NEPSE 30-Day Signal &amp; Top 10 Screener</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+  <header class="border-bottom">
+    <div class="container py-3 d-flex flex-wrap align-items-center gap-3">
+      <h1 class="h4 mb-0 me-auto">NEPSE 30-Day Signal &amp; Top 10 Screener</h1>
+      <p id="last-updated" class="text-body-secondary small mb-0"></p>
+      <button id="js-theme-toggle" class="btn btn-outline-secondary" type="button" aria-label="Switch to dark mode">
+        <span class="js-theme-icon" aria-hidden="true">◐</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container py-4">
+    <div class="js-retry-alert alert alert-danger d-none" role="alert">
+      Could not load market data.
+      <button type="button" class="btn btn-danger btn-sm ms-2 js-retry">Retry</button>
+    </div>
+
+    <section aria-labelledby="kpi-heading" class="mb-5">
+      <h2 id="kpi-heading" class="h5">Market summary</h2>
+      <div id="kpi-grid" class="row g-3"></div>
+    </section>
+
+    <section aria-labelledby="top10-heading" class="mb-5">
+      <h2 id="top10-heading" class="h5">Top 10 momentum scrips</h2>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <caption class="visually-hidden">Top 10 scrips ranked by momentum score</caption>
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Symbol</th>
+              <th scope="col">Sector</th>
+              <th scope="col">LTP</th>
+              <th scope="col">30D Return</th>
+              <th scope="col">30D Range</th>
+              <th scope="col">Vol Surge</th>
+              <th scope="col">Signal</th>
+            </tr>
+          </thead>
+          <tbody id="top10-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="screener-heading">
+      <h2 id="screener-heading" class="h5">Screener</h2>
+      <div class="d-flex flex-wrap gap-3 align-items-end mb-3">
+        <div>
+          <label for="screener-search" class="form-label small mb-1">Search</label>
+          <input id="screener-search" class="form-control" type="search" placeholder="Symbol or company…" autocomplete="off">
+        </div>
+        <div id="signal-filters" class="btn-group" role="group" aria-label="Filter by signal">
+          <button type="button" class="btn btn-outline-secondary" data-signal="ALL" aria-pressed="true">All</button>
+          <button type="button" class="btn btn-outline-secondary" data-signal="BUY" aria-pressed="false">Buy</button>
+          <button type="button" class="btn btn-outline-secondary" data-signal="SELL" aria-pressed="false">Sell</button>
+          <button type="button" class="btn btn-outline-secondary" data-signal="HOLD" aria-pressed="false">Hold</button>
+        </div>
+        <div>
+          <label for="sector-select" class="form-label small mb-1">Sector</label>
+          <select id="sector-select" class="form-select">
+            <option value="ALL" selected>All sectors</option>
+          </select>
+        </div>
+      </div>
+      <p id="result-count" class="text-body-secondary small" aria-live="polite"></p>
+      <div class="table-responsive">
+        <table id="screener-table" class="table table-hover align-middle mb-0">
+          <caption class="visually-hidden">All scrips with sortable numeric columns</caption>
+          <thead>
+            <tr>
+              <th scope="col">Symbol</th>
+              <th scope="col">Sector</th>
+              <th scope="col" data-sort="ltp">LTP</th>
+              <th scope="col" data-sort="returnPct">30D Return</th>
+              <th scope="col" data-sort="rsi14">RSI (14)</th>
+              <th scope="col" data-sort="volumeSurge">Vol Surge</th>
+              <th scope="col">Signal</th>
+            </tr>
+          </thead>
+          <tbody id="screener-body"></tbody>
+          <tr id="empty-row" hidden>
+            <td colspan="7" class="text-center text-body-secondary py-4">No scrips match your filters.</td>
+          </tr>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-top">
+    <div class="container py-3">
+      <p class="text-body-secondary small mb-0">Algorithmic technical analysis for education only — not financial advice.</p>
+    </div>
+  </footer>
+
+  <dialog id="scrip-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-inner container-fluid py-3" style="max-width: 42rem;">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <h2 id="dialog-title" class="h5 mb-0"></h2>
+        <button type="button" class="btn-close" value="cancel" aria-label="Close"></button>
+      </div>
+      <div id="dialog-chart-wrap" class="mb-3"></div>
+      <div id="dialog-breakdown"></div>
+      <form id="calc-form" method="dialog" class="mt-3">
+        <p class="text-body-secondary small">Calculator loads here.</p>
+      </form>
+    </div>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
