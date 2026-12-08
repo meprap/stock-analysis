@@ -1,11 +1,13 @@
 import { fetchNepseData } from './data/nepse-data.js';
-import { annotateScrip } from './core/analysis.js';
+import { annotateScrip, rankTop10 } from './core/analysis.js';
 import { formatDateTimeNPT } from './utils/format.js';
 import { initThemeToggle } from './ui/theme-toggle.js';
 import { renderKpis } from './ui/kpi-cards.js';
+import { renderTop10 } from './ui/top10.js';
 
-let openScrip = () => {};
-void openScrip;
+let openScrip = (scrip) => {
+  console.log('openScrip seam: ' + scrip.symbol);
+};
 
 async function loadScrips() {
   const scrips = await fetchNepseData();
@@ -14,6 +16,7 @@ async function loadScrips() {
   window.__nepseState = { annotated };
 
   renderKpis(document.querySelector('#kpi-grid'), annotated);
+  renderTop10(document.querySelector('#top10-body'), rankTop10(annotated), (scrip) => openScrip(scrip));
 
   const lastUpdated = document.querySelector('#last-updated');
   if (lastUpdated) {
