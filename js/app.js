@@ -2,6 +2,7 @@ import { fetchNepseData } from './data/nepse-data.js';
 import { annotateScrip } from './core/analysis.js';
 import { formatDateTimeNPT } from './utils/format.js';
 import { initThemeToggle } from './ui/theme-toggle.js';
+import { renderKpis } from './ui/kpi-cards.js';
 
 let openScrip = () => {};
 void openScrip;
@@ -11,6 +12,8 @@ async function loadScrips() {
   const annotated = scrips.map((scrip) => annotateScrip(scrip));
 
   window.__nepseState = { annotated };
+
+  renderKpis(document.querySelector('#kpi-grid'), annotated);
 
   const lastUpdated = document.querySelector('#last-updated');
   if (lastUpdated) {
