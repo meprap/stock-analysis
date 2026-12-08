@@ -59,7 +59,7 @@
       <div class="d-flex flex-wrap gap-3 align-items-end mb-3">
         <div>
           <label for="screener-search" class="form-label small mb-1">Search</label>
-          <input id="screener-search" class="form-control" type="search" placeholder="Symbol or company…" autocomplete="off">
+          <input id="screener-search" class="form-control" type="search" role="searchbox" placeholder="Symbol or company…" autocomplete="off">
         </div>
         <div id="signal-filters" class="btn-group" role="group" aria-label="Filter by signal">
           <button type="button" class="btn btn-outline-secondary" data-signal="ALL" aria-pressed="true">All</button>
@@ -82,10 +82,18 @@
             <tr>
               <th scope="col">Symbol</th>
               <th scope="col">Sector</th>
-              <th scope="col" data-sort="ltp">LTP</th>
-              <th scope="col" data-sort="returnPct">30D Return</th>
-              <th scope="col" data-sort="rsi14">RSI (14)</th>
-              <th scope="col" data-sort="volumeSurge">Vol Surge</th>
+              <th scope="col" data-sort="ltp" aria-sort="none">
+                <button type="button" class="btn btn-link p-0 border-0 bg-transparent text-start" style="font: inherit" data-sort="ltp">LTP</button>
+              </th>
+              <th scope="col" data-sort="returnPct" aria-sort="none">
+                <button type="button" class="btn btn-link p-0 border-0 bg-transparent text-start" style="font: inherit" data-sort="returnPct">30D Return</button>
+              </th>
+              <th scope="col" data-sort="rsi14" aria-sort="none">
+                <button type="button" class="btn btn-link p-0 border-0 bg-transparent text-start" style="font: inherit" data-sort="rsi14">RSI (14)</button>
+              </th>
+              <th scope="col" data-sort="volumeSurge" aria-sort="none">
+                <button type="button" class="btn btn-link p-0 border-0 bg-transparent text-start" style="font: inherit" data-sort="volumeSurge">Vol Surge</button>
+              </th>
               <th scope="col">Signal</th>
             </tr>
           </thead>

@@ -4,6 +4,7 @@ import { formatDateTimeNPT } from './utils/format.js';
 import { initThemeToggle } from './ui/theme-toggle.js';
 import { renderKpis } from './ui/kpi-cards.js';
 import { renderTop10 } from './ui/top10.js';
+import { initScreener } from './ui/screener.js';
 
 let openScrip = (scrip) => {
   console.log('openScrip seam: ' + scrip.symbol);
@@ -17,6 +18,11 @@ async function loadScrips() {
 
   renderKpis(document.querySelector('#kpi-grid'), annotated);
   renderTop10(document.querySelector('#top10-body'), rankTop10(annotated), (scrip) => openScrip(scrip));
+  initScreener({
+    container: document.querySelector('[aria-labelledby="screener-heading"]'),
+    annotated,
+    onSelect: (scrip) => openScrip(scrip),
+  });
 
   const lastUpdated = document.querySelector('#last-updated');
   if (lastUpdated) {
