@@ -1,0 +1,11 @@
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
+const assert = require('assert').strict;
+import { formatNpr, formatPct, formatSurge, formatVolume, formatDate } from '../js/utils/format.js';
+assert.equal(formatNpr(1234567.891), 'Rs. 12,34,567.89');
+assert.equal(formatPct(3.456), '+3.46%');
+assert.equal(formatPct(-2.1), '-2.10%');
+assert.equal(formatSurge(1.79), '1.8×');
+assert.equal(formatVolume(123456), '1,23,456');
+assert.equal(formatDate('2026-12-08'), '08 Dec 2026');
+console.log('format: all tests passed');
