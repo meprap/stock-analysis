@@ -4,6 +4,7 @@ import { stat, watch } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { fetchFenegosidaGold } from "./nepal-gold-proxy.mjs";
 
 const root = resolve(fileURLToPath(import.meta.url), "..", "..");
 const port = Number(process.env.PORT ?? process.argv[2] ?? 8000);
@@ -136,6 +137,23 @@ const server = createServer(async (req, res) => {
       clients.add(res);
       req.on("close", () => clients.delete(res));
       req.on("error", () => clients.delete(res));
+      return;
+    }
+    if (pathname === "/api/nepal-gold") {
+      try {
+        const payload = await fetchFenegosidaGold();
+        res.writeHead(200, {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+        });
+        res.end(JSON.stringify(payload));
+      } catch {
+        res.writeHead(502, {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+        });
+        res.end(JSON.stringify({ error: "Unable to fetch FENEGOSIDA gold rate" }));
+      }
       return;
     }
     if (pathname.endsWith("/")) pathname += "index.html";

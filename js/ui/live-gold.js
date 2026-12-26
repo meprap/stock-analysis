@@ -1,11 +1,12 @@
-import { fetchGoldPrice, indicativeGoldPrice, computeNepalPrice } from '../data/gold-data.js';
-import { escapeHtml, formatPct, formatNpr } from '../utils/format.js';
+import {
+  fetchNepalGoldPrice,
+  fetchInternationalGoldPrice,
+} from '../data/gold-data.js';
+import { escapeHtml, formatNpr, formatPct } from '../utils/format.js';
 
 const POLL_INTERVAL_MS = 30000;
-const LABEL = 'International Gold Price';
+const LABEL = 'Nepal Gold Price — 24K Fine Gold';
 
-// Sensitivity for tomorrow's probability model: each 1% of today's move
-// shifts tomorrow's probability by this many points.
 const PROB_SENSITIVITY = 2.5;
 const PROB_MIN = 15;
 const PROB_MAX = 85;
@@ -20,12 +21,18 @@ function formatUsd(value) {
 }
 
 function formatNpt(isoString) {
-  if (!isoString) return 'unavailable';
-  return new Date(isoString).toLocaleString('en-GB', {
+  if (!isoString || typeof isoString !== 'string') return 'unavailable';
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return 'unavailable';
+  return new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Asia/Kathmandu',
     dateStyle: 'medium',
     timeStyle: 'short',
-  });
+  }).format(date);
+}
+
+function hasHtml(value) {
+  return typeof value === 'string' && /[<>]/.test(value);
 }
 
 function refreshButtonMarkup(disabled) {
@@ -41,17 +48,79 @@ function statusMarkup(options) {
     return '<span class="c-gold__status" role="status">Updating…</span>';
   }
   if (options.stale) {
-    return '<span class="c-gold__status" role="status">Showing last known data</span>';
+    return '<span class="c-gold__status" role="status">Showing last published rate</span>';
   }
   return '';
 }
 
-// Derives tomorrow's price movement probability for the Nepal market from
-// today's international gold trend. Only shows a real probability when both
-// current and previous prices are live (non-indicative); otherwise steady 50%.
-function tomorrowProbabilityMarkup(data, prevPrice) {
+function changeMarkup(data) {
+  const prev = data.previousPerTola;
+  if (prev === null || prev === undefined) {
+    return (
+      '<p class="c-gold__change">' +
+      '<span class="c-gold__delta" style="color:var(--text-muted)">—</span>' +
+      '</p>'
+    );
+  }
+
+  const change = data.perTola - prev;
+  const changeAbs = Math.abs(change);
+  const changePct = (change / prev) * 100;
+
+  if (change === 0) {
+    return (
+      '<p class="c-gold__change">' +
+      '<span class="c-gold__delta" style="color:var(--text-muted)">No change vs previous rate</span>' +
+      '</p>'
+    );
+  }
+
+  const up = change > 0;
+  const glyph = up ? '▲' : '▼';
+  const color = up ? 'var(--market-rise)' : 'var(--market-fall)';
+  const changeFormatted = formatNpr(changeAbs, 0);
+  const pctFormatted = (changePct >= 0 ? '+' : '-') + Math.abs(changePct).toFixed(2) + '%';
+
+  return (
+    '<p class="c-gold__change">' +
+    '<span class="c-gold__delta" style="color:' + color + '">' +
+    glyph + ' ' + changeFormatted + ' (' + pctFormatted + ') vs previous rate' +
+    '</span>' +
+    '</p>'
+  );
+}
+
+function internationalChangeMarkup(data, previousPrice) {
   const isReal = data.indicative !== true;
-  const hasRealPrev = prevPrice !== null;
+  const hasRealPrev =
+    typeof previousPrice === 'number' && Number.isFinite(previousPrice) && previousPrice > 0;
+
+  if (!isReal || !hasRealPrev) {
+    return (
+      '<p class="c-gold__change">' +
+      '<span class="c-gold__delta" style="color:var(--text-muted)">—</span>' +
+      '</p>'
+    );
+  }
+
+  const perChange = ((data.price - previousPrice) / previousPrice) * 100;
+  const up = perChange >= 0;
+  const glyph = perChange !== 0 ? (up ? '▲' : '▼') : '—';
+  const color = perChange !== 0 ? (up ? 'var(--market-rise)' : 'var(--market-fall)') : 'var(--text-muted)';
+
+  return (
+    '<p class="c-gold__change">' +
+    '<span class="c-gold__delta" style="color:' + color + '">' +
+    glyph + ' ' + formatPct(perChange) +
+    '</span>' +
+    '</p>'
+  );
+}
+
+function tomorrowProbabilityMarkup(data, previousPrice) {
+  const isReal = data.indicative !== true;
+  const hasRealPrev =
+    typeof previousPrice === 'number' && Number.isFinite(previousPrice) && previousPrice > 0;
 
   if (!isReal || !hasRealPrev) {
     return (
@@ -62,12 +131,12 @@ function tomorrowProbabilityMarkup(data, prevPrice) {
     );
   }
 
-  const todayChangePct = ((data.price - prevPrice) / prevPrice) * 100;
+  const todayChangePct = ((data.price - previousPrice) / previousPrice) * 100;
   const upProb = Math.min(PROB_MAX, Math.max(PROB_MIN, Math.round(50 + todayChangePct * PROB_SENSITIVITY)));
   const downProb = 100 - upProb;
   const likely = upProb > downProb ? 'rise' : upProb < downProb ? 'fall' : 'steady';
   const likelyColor =
-    likely === 'rise' ? 'var(--market-rise)' : likely === 'fall' ? 'var(--signal-sell)' : 'var(--text-muted)';
+    likely === 'rise' ? 'var(--market-rise)' : likely === 'fall' ? 'var(--market-fall)' : 'var(--text-muted)';
 
   return (
     '<p class="c-gold__tomorrow">' +
@@ -80,68 +149,43 @@ function tomorrowProbabilityMarkup(data, prevPrice) {
   );
 }
 
-// Today’s change vs previous stored price (live data only).
-function changeMarkup(data, prevPrice) {
-  const isReal = data.indicative !== true;
-  const hasRealPrev = prevPrice !== null;
-
-  if (!isReal || !hasRealPrev) {
-    return (
-      '<p class="c-gold__change">' +
-      '<span class="c-gold__delta" style="color:var(--text-muted)">—</span>' +
-      '</p>'
-    );
-  }
-
-  const perChange = ((data.price - prevPrice) / prevPrice) * 100;
-  const up = perChange >= 0;
-  const glyph = perChange !== 0 ? (up ? '▲' : '▼') : '—';
-  const color = perChange !== 0 ? (up ? 'var(--market-rise)' : 'var(--signal-sell)') : 'var(--text-muted)';
+function internationalMarkup(data, previousPrice) {
+  if (!data || typeof data !== 'object') return '';
+  const updated = 'International data as of ' + formatNpt(data.updatedAt) + ' NPT';
 
   return (
-    '<p class="c-gold__change">' +
-    '<span class="c-gold__delta" style="color:' + color + '">' +
-    glyph + ' ' + formatPct(perChange) +
-    '</span>' +
-    '</p>'
-  );
-}
-
-// Nepal-market price line: per tola and per 10g in NPR, inclusive of all taxes.
-function nepalPriceMarkup(data) {
-  const hasForex = data.forexRate !== null && typeof data.forexRate === 'number';
-  if (!hasForex) {
-    return (
-      '<p class="c-gold__nepal">' +
-      '<span class="c-gold__nepal-label">Today in Nepal:</span> ' +
-      '<span class="c-gold__nepal-value" style="color:var(--text-muted)">NPR — (forex unavailable)</span>' +
-      '</p>'
-    );
-  }
-
-  const np = computeNepalPrice(data.price, data.forexRate);
-  const forexIndicative = data.forexIndicative === true;
-  const rateText = formatNpr(data.forexRate);
-
-  return (
-    '<p class="c-gold__nepal">' +
-    '<span class="c-gold__nepal-label">Today in Nepal (incl. taxes):</span> ' +
-    '<span class="c-gold__nepal-value">' +
-    formatNpr(np.finalPerTolaNpr) + ' / tola · ' + formatNpr(np.finalPer10gNpr) + ' / 10g' +
-    '</span>' +
-    '<span class="c-gold__nepal-breakdown">' +
-    'Base ' + formatNpr(np.basePerTolaNpr) + ' / tola · ' +
-    'Customs ' + np.customsDutyPct + '% ' + formatNpr(np.customsDutyPerTolaNpr) + ' · ' +
-    'VAT ' + np.vatPct + '% ' + formatNpr(np.vatPerTolaNpr) +
-    '</span>' +
-    '<span class="c-gold__nepal-rate">' + rateText + ' USD/NPR' + (forexIndicative ? ' (indicative rate)' : '') + '</span>' +
-    '</p>'
+    '<div class="c-gold__international">' +
+      '<p class="c-gold__label">' +
+        '<span class="c-dot" aria-hidden="true"></span>' +
+        'International Gold Price' +
+        (data.indicative === true ? ' <span class="c-gold__status">indicative</span>' : '') +
+      '</p>' +
+      '<p class="c-gold__international-value">' + formatUsd(data.price) + ' / oz</p>' +
+      internationalChangeMarkup(data, previousPrice) +
+      tomorrowProbabilityMarkup(data, previousPrice) +
+      '<p class="c-gold__meta">' + escapeHtml(updated) + '</p>' +
+    '</div>'
   );
 }
 
 function goldMarkup(data, options) {
   const state = options || {};
-  const updated = data.updatedAt ? 'Data as of ' + formatNpt(data.updatedAt) + ' NPT' : 'Data as of unavailable';
+
+  if (hasHtml(data.source) || hasHtml(data.publishedAt)) {
+    return (
+      '<div class="c-card c-gold-price js-gold-price" data-state="unavailable">' +
+      '<div class="c-gold__head d-flex justify-content-between align-items-start gap-3">' +
+        '<p class="c-gold__label">' + escapeHtml(LABEL) + '</p>' +
+        refreshButtonMarkup(false) +
+      '</div>' +
+      '<p class="c-gold__note" role="status">Nepal gold price unavailable</p>' +
+      '</div>'
+    );
+  }
+
+  const updated = data.publishedAt
+    ? 'Rate published ' + formatNpt(data.publishedAt) + ' NPT'
+    : 'Data as of unavailable';
 
   return (
     '<div class="c-card c-gold-price js-gold-price" data-state="' + (state.stale ? 'stale' : 'ok') + '">' +
@@ -152,14 +196,14 @@ function goldMarkup(data, options) {
             escapeHtml(LABEL) +
             statusMarkup(state) +
           '</p>' +
-          '<p class="c-gold__value">' + formatUsd(data.price) + ' / oz</p>' +
-          changeMarkup(data, state.prevPrice) +
-          tomorrowProbabilityMarkup(data, state.prevPrice) +
-          nepalPriceMarkup(data) +
+          '<p class="c-gold__value">' + formatNpr(data.perTola, 0) + ' / tola</p>' +
+          changeMarkup(data) +
+          '<p class="c-gold__teng">' + formatNpr(data.per10g, 0) + ' / 10g</p>' +
         '</div>' +
-        refreshButtonMarkup(Boolean(state.refreshing)) +
+        refreshButtonMarkup(state.refreshing) +
       '</div>' +
-      '<p class="c-gold__meta">' + escapeHtml(updated) + (data.indicative ? ' (indicative)' : '') + '</p>' +
+      internationalMarkup(state.international, state.previousInternationalPrice) +
+      '<p class="c-gold__meta">' + escapeHtml(updated) + ' · Source: ' + escapeHtml(data.source) + '</p>' +
     '</div>'
   );
 }
@@ -183,8 +227,8 @@ function goldUnavailableMarkup() {
         '<p class="c-gold__label">' + escapeHtml(LABEL) + '</p>' +
         refreshButtonMarkup(false) +
       '</div>' +
-      '<p class="c-gold__note" role="status">Live gold price unavailable. Try again soon.</p>' +
-    '</div>'
+      '<p class="c-gold__note" role="status">Nepal gold price unavailable</p>' +
+      '</div>'
   );
 }
 
@@ -207,14 +251,27 @@ export function renderLiveGold(container, data, options) {
 export function initLiveGold(container, fetchImpl) {
   if (!container) return function noop() {};
 
-  const pollIntervalMs = Number(POLL_INTERVAL_MS);
-  let data = indicativeGoldPrice();
+  let data = null;
+  let international = null;
+  let previousInternationalPrice = null;
   let refreshing = false;
   let stale = false;
-  let prevPrice = null;
 
   function paint() {
-    container.innerHTML = goldMarkup(data, { refreshing: refreshing, stale: stale, prevPrice: prevPrice });
+    if (!data) {
+      if (refreshing) {
+        container.innerHTML = goldLoadingMarkup();
+      } else {
+        container.innerHTML = goldUnavailableMarkup();
+      }
+      return;
+    }
+    container.innerHTML = goldMarkup(data, {
+      refreshing: refreshing,
+      stale: stale,
+      international: international,
+      previousInternationalPrice: previousInternationalPrice,
+    });
   }
 
   async function refresh() {
@@ -223,20 +280,39 @@ export function initLiveGold(container, fetchImpl) {
     refreshing = true;
     paint();
 
-    const next = await fetchGoldPrice(fetchImpl);
+    let next = null;
+    let nextInternational = null;
+    try {
+      const results = await Promise.allSettled([
+        fetchNepalGoldPrice(fetchImpl),
+        fetchInternationalGoldPrice(fetchImpl),
+      ]);
+      next = results[0].status === 'fulfilled' ? results[0].value : null;
+      nextInternational = results[1].status === 'fulfilled' ? results[1].value : null;
+    } finally {
+      refreshing = false;
+    }
 
-    refreshing = false;
     if (next) {
-      // Only track previous price for real (non-indicative) data so the
-      // probability stays steady when running on indicative quotes.
-      if (next.indicative !== true) {
-        prevPrice = data.indicative !== true ? data.price : null;
-      }
       data = next;
-      stale = false;
+      stale = next.stale === true;
     } else if (data) {
       stale = true;
     }
+
+    if (nextInternational) {
+      if (nextInternational.indicative !== true) {
+        previousInternationalPrice =
+          typeof nextInternational.previousPrice === 'number' &&
+          Number.isFinite(nextInternational.previousPrice)
+            ? nextInternational.previousPrice
+            : null;
+      } else {
+        previousInternationalPrice = null;
+      }
+      international = nextInternational;
+    }
+
     paint();
   }
 
@@ -254,7 +330,7 @@ export function initLiveGold(container, fetchImpl) {
       if (typeof document === 'undefined' || document.visibilityState === 'visible') {
         refresh();
       }
-    }, pollIntervalMs);
+    }, POLL_INTERVAL_MS);
   }
 
   paint();
