@@ -114,51 +114,38 @@ export async function fetchNepalGoldPrice(fetchImpl) {
         : null;
 
   if (activeFetch) {
-    // Try the dev-server proxy first, then the static JSON file (GitHub Pages).
-    let snapshot = null;
+    // Fetch the official FENEGOSIDA rate from the static JSON file
+    // (served same-origin on GitHub Pages) or the dev-server proxy (/api/nepal-gold).
+    const urls = [
+      NEPAL_GOLD_API_PATH + '?t=' + Date.now(),
+      NEPAL_GOLD_STATIC_PATH + '?t=' + Date.now(),
+    ];
     let lastError = null;
-
-    // Endpoint 1: dev-server proxy
-    try {
-      console.error('[gold] trying endpoint 1: ' + NEPAL_GOLD_API_PATH);
-      snapshot = await fetchGoldFromUrl(activeFetch, NEPAL_GOLD_API_PATH + '?t=' + Date.now());
-      if (snapshot) return snapshot;
-    } catch (err) {
-      lastError = err;
-      console.error('[gold] fetch failed for /api/nepal-gold: ' + err.message);
+    for (let i = 0; i < urls.length; i++) {
+      const url = urls[i];
+      try {
+        console.error('[gold] trying ' + i + ': ' + url);
+        const response = await activeFetch(url, { cache: 'no-store' });
+        console.error('[gold] response ' + i + ': ' + (response ? response.status : 'no response'));
+        if (!response || !response.ok) {
+          throw new Error('HTTP ' + (response ? response.status : 'no response'));
+        }
+        const payload = await response.json();
+        const snapshot = buildNepalGoldSnapshot(payload);
+        if (!snapshot) throw new Error('Invalid payload');
+        writeCache(snapshot);
+        return snapshot;
+      } catch (err) {
+        lastError = err;
+        console.error('[gold] error ' + i + ': ' + err.message);
+      }
     }
-
-    // Endpoint 2: static JSON file (GitHub Pages)
-    try {
-      console.error('[gold] trying endpoint 2: ' + NEPAL_GOLD_STATIC_PATH);
-      snapshot = await fetchGoldFromUrl(activeFetch, NEPAL_GOLD_STATIC_PATH + '?t=' + Date.now());
-      if (snapshot) return snapshot;
-    } catch (err) {
-      lastError = err;
-      console.error('[gold] fetch failed for ' + NEPAL_GOLD_STATIC_PATH + ': ' + err.message);
-    }
-
-    console.error('[gold] all endpoints failed, last error: ' + lastError.message);
+    console.error('[gold] all failed, last: ' + lastError.message);
   }
 
   const cached = readCache();
   if (cached) return { ...cached, stale: true };
   return null;
-}
-
-async function fetchGoldFromUrl(fetchImpl, url) {
-  const response = await fetchImpl(url, {
-    cache: 'no-store',
-    headers: { Accept: 'application/json' },
-  });
-  if (!response || !response.ok) {
-    throw new Error('Nepal gold request failed with HTTP ' + (response ? response.status : 'no response'));
-  }
-  const payload = await response.json();
-  const snapshot = buildNepalGoldSnapshot(payload);
-  if (!snapshot) throw new Error('Invalid FENEGOSIDA gold payload');
-  writeCache(snapshot);
-  return snapshot;
 }
 
 // Stable deterministic indicative international price (no Math.random):
