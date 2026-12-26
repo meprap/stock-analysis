@@ -129,8 +129,8 @@ export async function fetchNepalGoldPrice(fetchImpl) {
         if (!snapshot) throw new Error('Invalid FENEGOSIDA gold payload');
         writeCache(snapshot);
         return snapshot;
-      } catch {
-        // try the next URL, or fall through to cache
+      } catch (err) {
+        console.error('[gold] fetch failed for ' + url + ': ' + err.message);
       }
     }
   }
