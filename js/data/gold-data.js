@@ -120,6 +120,7 @@ export async function fetchNepalGoldPrice(fetchImpl) {
 
     // Endpoint 1: dev-server proxy
     try {
+      console.error('[gold] trying endpoint 1: ' + NEPAL_GOLD_API_PATH);
       snapshot = await fetchGoldFromUrl(activeFetch, NEPAL_GOLD_API_PATH + '?t=' + Date.now());
       if (snapshot) return snapshot;
     } catch (err) {
@@ -129,6 +130,7 @@ export async function fetchNepalGoldPrice(fetchImpl) {
 
     // Endpoint 2: static JSON file (GitHub Pages)
     try {
+      console.error('[gold] trying endpoint 2: ' + NEPAL_GOLD_STATIC_PATH);
       snapshot = await fetchGoldFromUrl(activeFetch, NEPAL_GOLD_STATIC_PATH + '?t=' + Date.now());
       if (snapshot) return snapshot;
     } catch (err) {
