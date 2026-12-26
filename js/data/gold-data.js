@@ -3,7 +3,7 @@
 // API only permits CORS requests from https://fenegosida.org.
 
 export const NEPAL_GOLD_API_PATH = '/api/nepal-gold';
-export const NEPAL_GOLD_STATIC_PATH = '/data/nepal-gold.json';
+export const NEPAL_GOLD_STATIC_PATH = 'data/nepal-gold.json';
 export const NEPAL_GOLD_SOURCE = 'FENEGOSIDA';
 export const NEPAL_GOLD_SOURCE_URL = 'https://fenegosida.org/';
 export const INTERNATIONAL_GOLD_API_URL = 'https://api.gold-api.com/price/XAU';
