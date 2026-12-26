@@ -115,6 +115,7 @@ export async function fetchNepalGoldPrice(fetchImpl) {
 
   if (activeFetch) {
     // Try the dev-server proxy first, then the static JSON file (GitHub Pages).
+    let lastError = null;
     for (const url of [NEPAL_GOLD_API_PATH + '?t=' + Date.now(), NEPAL_GOLD_STATIC_PATH + '?t=' + Date.now()]) {
       try {
         const response = await activeFetch(url, {
@@ -130,9 +131,11 @@ export async function fetchNepalGoldPrice(fetchImpl) {
         writeCache(snapshot);
         return snapshot;
       } catch (err) {
+        lastError = err;
         console.error('[gold] fetch failed for ' + url + ': ' + err.message);
       }
     }
+    console.error('[gold] all endpoints failed, last error: ' + lastError.message);
   }
 
   const cached = readCache();
