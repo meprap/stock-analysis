@@ -116,36 +116,43 @@ export async function fetchNepalGoldPrice(fetchImpl) {
   if (activeFetch) {
     // Fetch the official FENEGOSIDA rate from the static JSON file
     // (served same-origin on GitHub Pages) or the dev-server proxy (/api/nepal-gold).
-    const urls = [
-      NEPAL_GOLD_API_PATH + '?t=' + Date.now(),
-      NEPAL_GOLD_STATIC_PATH + '?t=' + Date.now(),
-    ];
+    let snapshot = null;
     let lastError = null;
-    for (let i = 0; i < urls.length; i++) {
-      const url = urls[i];
-      try {
-        console.error('[gold] trying ' + i + ': ' + url);
-        const response = await activeFetch(url, { cache: 'no-store' });
-        console.error('[gold] response ' + i + ': ' + (response ? response.status : 'no response'));
-        if (!response || !response.ok) {
-          throw new Error('HTTP ' + (response ? response.status : 'no response'));
-        }
-        const payload = await response.json();
-        const snapshot = buildNepalGoldSnapshot(payload);
-        if (!snapshot) throw new Error('Invalid payload');
-        writeCache(snapshot);
-        return snapshot;
-      } catch (err) {
-        lastError = err;
-        console.error('[gold] error ' + i + ': ' + err.message);
-      }
+
+    // Endpoint 1: dev-server proxy
+    try {
+      snapshot = await fetchGoldFromUrl(activeFetch, NEPAL_GOLD_API_PATH + '?t=' + Date.now());
+      if (snapshot) return snapshot;
+    } catch (err) {
+      lastError = err;
     }
-    console.error('[gold] all failed, last: ' + lastError.message);
+
+    // Endpoint 2: static JSON file (GitHub Pages)
+    try {
+      snapshot = await fetchGoldFromUrl(activeFetch, NEPAL_GOLD_STATIC_PATH + '?t=' + Date.now());
+      if (snapshot) return snapshot;
+    } catch (err) {
+      lastError = err;
+    }
+
+    if (lastError) console.error('[gold] all endpoints failed: ' + lastError.message);
   }
 
   const cached = readCache();
   if (cached) return { ...cached, stale: true };
   return null;
+}
+
+async function fetchGoldFromUrl(fetchImpl, url) {
+  const response = await fetchImpl(url);
+  if (!response || !response.ok) {
+    throw new Error('Nepal gold request failed with HTTP ' + (response ? response.status : 'no response'));
+  }
+  const payload = await response.json();
+  const snapshot = buildNepalGoldSnapshot(payload);
+  if (!snapshot) throw new Error('Invalid FENEGOSIDA gold payload');
+  writeCache(snapshot);
+  return snapshot;
 }
 
 // Stable deterministic indicative international price (no Math.random):
