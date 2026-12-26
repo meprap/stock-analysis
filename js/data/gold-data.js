@@ -3,6 +3,7 @@
 // API only permits CORS requests from https://fenegosida.org.
 
 export const NEPAL_GOLD_API_PATH = '/api/nepal-gold';
+export const NEPAL_GOLD_STATIC_PATH = '/data/nepal-gold.json';
 export const NEPAL_GOLD_SOURCE = 'FENEGOSIDA';
 export const NEPAL_GOLD_SOURCE_URL = 'https://fenegosida.org/';
 export const INTERNATIONAL_GOLD_API_URL = 'https://api.gold-api.com/price/XAU';
@@ -113,21 +114,24 @@ export async function fetchNepalGoldPrice(fetchImpl) {
         : null;
 
   if (activeFetch) {
-    try {
-      const response = await activeFetch(NEPAL_GOLD_API_PATH + '?t=' + Date.now(), {
-        cache: 'no-store',
-        headers: { Accept: 'application/json' },
-      });
-      if (!response || !response.ok) {
-        throw new Error('Nepal gold request failed with HTTP ' + (response ? response.status : 'no response'));
+    // Try the dev-server proxy first, then the static JSON file (GitHub Pages).
+    for (const url of [NEPAL_GOLD_API_PATH + '?t=' + Date.now(), NEPAL_GOLD_STATIC_PATH + '?t=' + Date.now()]) {
+      try {
+        const response = await activeFetch(url, {
+          cache: 'no-store',
+          headers: { Accept: 'application/json' },
+        });
+        if (!response || !response.ok) {
+          throw new Error('Nepal gold request failed with HTTP ' + (response ? response.status : 'no response'));
+        }
+        const payload = await response.json();
+        const snapshot = buildNepalGoldSnapshot(payload);
+        if (!snapshot) throw new Error('Invalid FENEGOSIDA gold payload');
+        writeCache(snapshot);
+        return snapshot;
+      } catch {
+        // try the next URL, or fall through to cache
       }
-      const payload = await response.json();
-      const snapshot = buildNepalGoldSnapshot(payload);
-      if (!snapshot) throw new Error('Invalid FENEGOSIDA gold payload');
-      writeCache(snapshot);
-      return snapshot;
-    } catch {
-      // fall through to the last known official snapshot
     }
   }
 

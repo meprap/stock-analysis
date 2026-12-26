@@ -5,6 +5,7 @@ const assert = require('assert').strict;
 import { FENEGOSIDA_API_URL, fetchFenegosidaGold } from '../scripts/nepal-gold-proxy.mjs';
 import {
   NEPAL_GOLD_API_PATH,
+  NEPAL_GOLD_STATIC_PATH,
   INTERNATIONAL_GOLD_API_URL,
   buildNepalGoldSnapshot,
   fetchNepalGoldPrice,
@@ -153,6 +154,31 @@ await test('fetchNepalGoldPrice fetches same-origin proxy and caches the officia
     assert.equal(calls[0].options.cache, 'no-store');
     assert.equal(snapshot.perTola, 248400);
     assert.equal(snapshot.stale, undefined);
+    assert.ok(globalThis.localStorage.getItem('nepal-gold-cache'));
+  } finally {
+    restoreStorage();
+  }
+});
+
+await test('fetchNepalGoldPrice falls back to static JSON when the proxy returns 404', async function () {
+  const restoreStorage = installLocalStorage();
+  try {
+    const calls = [];
+    const snapshot = await fetchNepalGoldPrice(async function fakeFetch(url, options) {
+      calls.push({ url, options });
+      if (url.startsWith(NEPAL_GOLD_API_PATH)) {
+        return { ok: false, status: 404, json: async () => null };
+      }
+      if (url.startsWith(NEPAL_GOLD_STATIC_PATH)) {
+        return { ok: true, status: 200, json: async () => FENEGOSIDA_ROWS };
+      }
+      return { ok: false, status: 404, json: async () => null };
+    });
+    assert.equal(calls.length, 2);
+    assert.ok(calls[0].url.startsWith(NEPAL_GOLD_API_PATH + '?'));
+    assert.ok(calls[1].url.startsWith(NEPAL_GOLD_STATIC_PATH + '?'));
+    assert.equal(snapshot.perTola, 248400);
+    assert.equal(snapshot.per10g, 212965);
     assert.ok(globalThis.localStorage.getItem('nepal-gold-cache'));
   } finally {
     restoreStorage();

@@ -1,0 +1,18 @@
+[
+  {
+    "id": 16377,
+    "todayDate": "2026-12-25T04:49:35.708+00:00",
+    "yestardayDate": "2026-12-24T04:48:21.459+00:00",
+    "rateType": "\u091b\u093e\u092a\u093e\u0935\u093e\u0932 \u0938\u0941\u0928 (\u0967\u0966 \u0917\u094d\u0930\u093e\u092e)",
+    "todayBaseRatePerGram": 212965.0,
+    "yestardayBaseRatePerGram": 212705.0
+  },
+  {
+    "id": 16378,
+    "todayDate": "2026-12-25T04:49:35.708+00:00",
+    "yestardayDate": "2026-12-24T04:48:21.459+00:00",
+    "rateType": "\u091b\u093e\u092a\u093e\u0935\u093e\u0932 \u0938\u0941\u0928 (\u0967 \u0924\u094b\u0932\u093e)",
+    "todayBaseRatePerGram": 248400.0,
+    "yestardayBaseRatePerGram": 248100.0
+  }
+]
