@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Zero-build single-page web app analyzing 25 mock NEPSE scrips: BUY/SELL/HOLD signals, Top 10 momentum leaderboard, screener, Chart.js detail dialog, Nepal P&L calculator.
+**Goal:** Zero-build single-page web app analyzing YONEPSE-backed NEPSE market data, with deterministic 25-scrip mock fallback: BUY/SELL/HOLD signals, Top 10 momentum leaderboard, screener, Chart.js detail dialog, Nepal P&L calculator.
 
 **Architecture:** Static site: `index.html` + ES6 modules under `js/` (split into `data/`, `core/`, `ui/`, `utils/`), CSS design tokens in `assets/css/`, libraries from jsDelivr CDN (global `gsap`, `Chart`). Pure modules (analysis, profit-loss, data, format, screener filters) are Node-testable; UI modules are browser-verified.
 
@@ -20,7 +20,9 @@
 - Animations: transform/opacity only, 150–300ms, `cubic-bezier(0.16, 1, 0.3, 1)`; all GSAP work registered inside `gsap.matchMedia()` so `(prefers-reduced-motion: reduce)` skips it; Chart.js `animation: false` under reduced motion; CSS `@keyframes` pulse 2.5s.
 - Signal thresholds (verbatim): BUY = `ltp > sma20` && `returnPct > 3` && `45 <= rsi14 <= 68` && `todayVolume >= avgVolume30d`. SELL = (`rsi14 > 72` && `ltp >= high30d * 0.98`) || (`ltp < sma20` && `returnPct < -5`). Else HOLD.
 - Fees (verbatim): broker 0.36%, SEBON 0.015%, DP Rs. 25, CGT 7.5% (≤365 days) / 5% (>365 days).
-- Dataset: exactly the 25 symbols `NABIL NTC UPPER SHIVM NRIC CIT GBIME CHCL HDL NLIC CBBL UNL BPCL SANIMA API SCB EBL NICA SHPC NIL IGI DDBL FOWAD NIFRA HRL`; deterministic mix of **6 BUY / 5 SELL / 14 HOLD**.
+- Dataset fallback: exactly the 25 symbols `NABIL NTC UPPER SHIVM NRIC CIT GBIME CHCL HDL NLIC CBBL UNL BPCL SANIMA API SCB EBL NICA SHPC NIL IGI DDBL FOWAD NIFRA HRL`; deterministic mix of **6 BUY / 5 SELL / 14 HOLD**.
+- Live data: fetch YONEPSE public JSON from `https://raw.githubusercontent.com/Shubhamnpk/yonepse/main` using `js/config.js` constants; normalize to the same `ScripRecord` shape; fall back to the deterministic mock dataset when fetch fails, payload is invalid, or fewer than `LIVE_DATA.minScrips` usable scrips are produced.
+- UI security: all externally sourced strings rendered into HTML (`symbol`, `sector`, signal labels, etc.) must be escaped via `escapeHtml`.
 - All sections use `<section>` with `aria-labelledby`; filter count in `aria-live="polite"`; table headers `scope="col"`; `:focus-visible` outlines from tokens (`--focus-ring`).
 - Serve for manual checks: `python3 -m http.server 8000` from repo root; verify `curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/` prints `200`.
 
@@ -31,6 +33,7 @@
 - Screener filters yielding zero rows → empty-state row renders, count announced via aria-live, sort controls stay functional (task 9).
 - Theme toggle then reload → saved theme applied before first paint via synchronous inline snippet in `<head>` (task 6).
 - Horizontal table scroll on small screens → sticky Symbol column keeps an opaque `--bg-card` background; adjacent cells do not bleed through (task 9).
+- Market bias card renders between Market summary and Top 10, uses escaped driver text, shows confidence and the projection disclaimer, and falls back to an insufficient-data card when no analyzed scrips are present (task 14).
 
 ---
 
@@ -86,7 +89,7 @@ console.log('format: all tests passed');
 
 **Interfaces:**
 - Consumes: nothing (pure).
-- Produces `js/config.js`: `SECTORS` (array: `Commercial Banks, Hydropower, Microfinance, Life Insurance, Manufacturing, Investment`), `SIGNALS = { BUY: 'BUY', SELL: 'SELL', HOLD: 'HOLD' }`, `THRESHOLDS = { returnMin: 3, rsiBuyLow: 45, rsiBuyHigh: 68, rsiOverbought: 72, nearHigh: 0.98, weakReturnMax: -5 }`, `FEES = { brokerPct: 0.0036, sebonPct: 0.00015, dpCharge: 25, cgtShort: 0.075, cgtLong: 0.05, longTermDays: 365 }`, `MOMENTUM = { ret: 0.45, surge: 0.3, sma: 0.25, retSpan: [-15, 40], smaSpan: [-10, 15], surgeCap: 3 }`, `TOP_N = 10`, `DATA_ENDPOINT = null`.
+- Produces `js/config.js`: `SECTORS` (array: `Commercial Banks, Hydropower, Microfinance, Life Insurance, Manufacturing, Investment`), `SIGNALS = { BUY: 'BUY', SELL: 'SELL', HOLD: 'HOLD' }`, `THRESHOLDS = { returnMin: 3, rsiBuyLow: 45, rsiBuyHigh: 68, rsiOverbought: 72, nearHigh: 0.98, weakReturnMax: -5 }`, `FEES = { brokerPct: 0.0036, sebonPct: 0.00015, dpCharge: 25, cgtShort: 0.075, cgtLong: 0.05, longTermDays: 365 }`, `MOMENTUM = { ret: 0.45, surge: 0.3, sma: 0.25, retSpan: [-15, 40], smaSpan: [-10, 15], surgeCap: 3 }`, `TOP_N = 10`, `YONEPSE_BASE`, `YONEPSE_QUOTES_ENDPOINT`, `YONEPSE_SECURITIES_ENDPOINT`, `YONEPSE_LTP_MANIFEST_ENDPOINT`, `YONEPSE_LTP_MONTHLY_BASE`, `DATA_ENDPOINT = YONEPSE_QUOTES_ENDPOINT`, and `LIVE_DATA`.
 - Produces `js/core/analysis.js`: `computeMetrics(scrip) -> { returnPct, volumeSurge, rangePosition, pctAboveSma }`; `evaluateSignal(scrip, metrics?) -> { signal, reasons }` where `reasons: Array<{ metric: string, pass: boolean, detail: string }>` (LTP vs SMA20, 30D return, RSI band, volume surge for BUY; RSI+proximity to high and SMA+return for SELL); `momentumScore(metrics) -> number` in [0,1]; `annotateScrip(scrip) -> { ...scrip, metrics, signal, reasons, momentumScore }`; `rankTop10(annotated) -> annotated` sorted desc by momentumScore, length ≤ TOP_N; `sectorLeader(annotated) -> { sector, avgReturnPct }`.
 
 - [ ] **Step 1: Write `js/config.js`** with the exact objects above.
@@ -154,8 +157,8 @@ assert.equal(r.netReceivable, 54423.09);     // 55000 - 198 - 8.25 - 25 - 345.66
 - Test: `tests/nepse-data.test.mjs`
 
 **Interfaces:**
-- Consumes: `SECTORS`, `DATA_ENDPOINT` from config; `annotateScrip` (tests only).
-- Produces: `async fetchNepseData() -> Promise<Array<scrip>>` — when `DATA_ENDPOINT` is non-null it `fetch`es (with one retry) and falls back to `buildDataset()` on any error; always resolves 25 scrips with exactly the spec fields (`symbol companyName sector ltp prevClose high30d low30d price30dAgo avgVolume30d todayVolume rsi14 sma20 history30d[{date,close}]`). `buildDataset()` (exported for tests) builds them synchronously.
+- Consumes: `SECTORS`, `DATA_ENDPOINT`, `LIVE_DATA`, `YONEPSE_*` from config; `annotateScrip` (tests only).
+- Produces: `async fetchNepseData(fetchImpl, options) -> Promise<Array<scrip>>` — injectable browser/provider fetch; fetches YONEPSE quotes/securities/LTP data, normalizes live scrips, and falls back to `buildDataset()` on fetch failure, invalid payload, or too few usable live scrips. Always resolves scrips with exactly the spec fields (`symbol companyName sector ltp prevClose high30d low30d price30dAgo avgVolume30d todayVolume rsi14 sma20 history30d[{date,close}]`). `buildDataset()` and `buildLiveDatasetFromPayload()` (exported for tests) build records synchronously.
 
 - [ ] **Step 1: Write failing tests** `tests/nepse-data.test.mjs`: symbol set equals the 25-symbol list; every scrip: `history30d.length === 30`, `ltp === history30d[29].close`, `prevClose === history30d[28].close`, `price30dAgo === history30d[0].close`, `high30d === max(closes)`, `low30d === min(closes)`, `sma20` within 0.01 of mean(last 20 closes), `rsi14` finite in [0,100], positive volumes; `buildDataset().map(annotateScrip)` mix is exactly **6 BUY / 5 SELL / 14 HOLD**; dates ascend and end at today.
 - [ ] **Step 2: Run** — expect module-not-found.
@@ -202,8 +205,8 @@ assert.equal(r.netReceivable, 54423.09);     // 55000 - 198 - 8.25 - 25 - 345.66
 - Modify: `js/app.js` (wire render + `openScrip` seam), `index.html` (section markup if incomplete)
 
 **Interfaces:**
-- Consumes: `rankTop10`, formatters, `gsap`, `openScrip(scrip)` seam.
-- Produces: `renderTop10(tbody, top10, onSelect)` — rows: rank badge `#1`…, symbol, sector, LTP (`num`), 30D % (glyph+`formatPct`, colored), range bar (`.c-range` track + `__marker` at `left: rangePosition%`, low/high labels), surge `formatSurge`, signal badge (`c-badge--buy` with `.c-pulse-dot` only when BUY). Row is `tabindex="0"` `role="button"` `aria-label="{symbol} — open detail"`; click and Enter/Space call `onSelect(scrip)`. GSAP stagger entrance on rows.
+- Consumes: `rankTop10`, formatters including `escapeHtml`, `gsap`, `openScrip(scrip)` seam.
+- Produces: `top10Cells(scrip, rank)` returning escaped row cells; `renderTop10(tbody, top10, onSelect)` — rows: rank badge `#1`…, symbol, sector, LTP (`num`), 30D % (glyph+`formatPct`, colored), range bar (`.c-range` track + `__marker` at `left: rangePosition%`, low/high labels), surge `formatSurge`, signal badge (`c-badge--buy` with `.c-pulse-dot` only when BUY). Row is `tabindex="0"` `role="button"` `aria-label="{symbol} — open detail"`; click and Enter/Space call `onSelect(scrip)`. GSAP stagger entrance on rows.
 
 - [ ] **Step 1: Implement `js/ui/top10.js`** per Interfaces.
 - [ ] **Step 2: Wire in `js/app.js`**: `renderTop10(document.querySelector('#top10-body'), rankTop10(annotated), (s) => openScrip(s))`.
@@ -218,8 +221,8 @@ assert.equal(r.netReceivable, 54423.09);     // 55000 - 198 - 8.25 - 25 - 345.66
 - Modify: `js/app.js`, `index.html` (screener section markup)
 
 **Interfaces:**
-- Consumes: annotated array, `SECTORS`, `SIGNALS`, formatters, `openScrip` seam.
-- Produces: pure `applyFilters(annotated, { query, signal, sector }) -> filtered` (case-insensitive symbol or companyName substring; `signal` one of `'ALL'|'BUY'|'SELL'|'HOLD'`; `sector` `'ALL'` or exact); pure `sortRows(rows, key, dir)` with keys `'returnPct'|'ltp'|'rsi14'|'volumeSurge'`, dir `'asc'|'desc'` (sorts on `metrics` values); `initScreener({ container, annotated, onSelect })` — 200ms debounce on `#screener-search`, pills `aria-pressed`, sector select, sortable `<button>` headers with `aria-sort`, renders `#screener-body` rows (same visual cells as Top 10 minus rank), `#result-count` text `"{n} scrips match"`, shows `#empty-row` when filtered length 0.
+- Consumes: annotated array, `SECTORS` fallback list, `SIGNALS`, formatters including `escapeHtml`, `openScrip` seam.
+- Produces: pure `applyFilters(annotated, { query, signal, sector }) -> filtered` (case-insensitive symbol or companyName substring; `signal` one of `'ALL'|'BUY'|'SELL'|'HOLD'`; `sector` `'ALL'` or exact); pure `sortRows(rows, key, dir)` with keys `'returnPct'|'ltp'|'rsi14'|'volumeSurge'`, dir `'asc'|'desc'` (sorts on `metrics` values); `buildSectorOptions(rows, fallback)` and `sectorOptionMarkup(sector)` for dynamic, escaped sector dropdown options; `screenerCells(scrip)` returns escaped row cells; `initScreener({ container, annotated, onSelect })` — 200ms debounce on `#screener-search`, pills `aria-pressed`, sector select populated from `buildSectorOptions(annotated, SECTORS)`, sortable `<button>` headers with `aria-sort`, renders `#screener-body` rows (same visual cells as Top 10 minus rank), `#result-count` text `"{n} scrips match"`, shows `#empty-row` when filtered length 0.
 
 - [ ] **Step 1: Write failing tests** `tests/screener.test.mjs` — import `applyFilters`/`sortRows` (must live in `js/ui/screener.js` but be DOM-free): empty query returns all; query `'nabil'` matches NABIL; query `'bank'` matches by company name; signal filter BUY count 6; sector filter only that sector; `sortRows` on `ltp` desc first element has max ltp; stable under equal keys.
 - [ ] **Step 2: Run** — expect failure.
@@ -239,10 +242,10 @@ assert.equal(r.netReceivable, 54423.09);     // 55000 - 198 - 8.25 - 25 - 345.66
 - Consumes: scrip (annotated), `Chart` global, formatters, `gsap.matchMedia`, theme tokens.
 - Produces: `initDetailDialog(dialogEl) -> { open(scrip) }` — `open()` sets `#dialog-title` (`{symbol} — {companyName}`), sector chip, stat grid (LTP, prevClose, high/low, RSI, SMA20, surge), builds breakdown `<ul>` from `scrip.reasons` (✓/✗ + `detail`, BUY/SELL/HOLD badge header), creates fresh `Chart` on `#dialog-chart-wrap canvas`: two datasets (Price solid line `--signal-buy`-independent token `#2563eb` light/`#58a6ff` dark by current theme, SMA20 dashed `--text-muted`), `animation: { duration: 600, easing: 'easeOutQuart' }` (false under reduced motion), grid/colors read from `getComputedStyle(document.documentElement)`; destroys previous chart instance before each open; `dialog.showModal()`; native Esc closes; `dialog.addEventListener('close', destroyChart)`.
 
-- [ ] **Step 1: Add dialog inner markup to `index.html`** (header with title+close button, body grid, `canvas` in `#dialog-chart-wrap`, `#dialog-breakdown`, existing `#calc-form` left untouched).
-- [ ] **Step 2: Implement `js/ui/detail-dialog.js`** per Interfaces.
-- [ ] **Step 3: Wire `js/app.js`**: `const dialog = initDetailDialog(document.querySelector('#scrip-dialog')); openScrip = (s) => dialog.open(s);`
-- [ ] **Step 4: Verify manually** — open from Top-10 row and screener row; chart draws once (Review Focus #2: reopen with another scrip → no ghost line, animation replays); breakdown bullets show pass/fail details; Esc + close button both dismiss; tab order traps inside dialog.
+- [x] **Step 1: Add dialog inner markup to `index.html`** (header with title+close button, body grid, `canvas` in `#dialog-chart-wrap`, `#dialog-breakdown`, existing `#calc-form` left untouched).
+- [x] **Step 2: Implement `js/ui/detail-dialog.js`** per Interfaces.
+- [x] **Step 3: Wire `js/app.js`**: `const dialog = initDetailDialog(document.querySelector('#scrip-dialog')); openScrip = (s) => dialog.open(s);`
+- [x] **Step 4: Verify manually** — open from Top-10 row and screener row; chart draws once (Review Focus #2: reopen with another scrip → no ghost line, animation replays); breakdown bullets show pass/fail details; Esc + close button both dismiss; tab order traps inside dialog.
 - [ ] **Step 5: Commit** — `git add index.html js/ui/detail-dialog.js js/app.js && git commit -m "feat: accessible scrip detail dialog with Chart.js"`
 
 ### Task 11: P&L calculator UI
@@ -255,9 +258,9 @@ assert.equal(r.netReceivable, 54423.09);     // 55000 - 198 - 8.25 - 25 - 345.66
 - Consumes: `computePnl` from core, `formatNpr`, scrip context (`sellPrice = scrip.ltp`, default `buyPrice = scrip.prevClose`, quantity 10).
 - Produces: `initCalculator(formEl, scrip)` — inputs `#calc-buy-price`, `#calc-qty`, holding `<select>` (`short`/`long` → 100/400 days) ; on input recompute and render line items (buy cost, commissions, SEBON, DP, CGT, **net receivable** + net P&L with ▲/▼ glyph); invalid/blank/non-positive → inline `<p class="c-field-error">` on the offending field and clears outputs (no `NaN`), Review Focus #1.
 
-- [ ] **Step 1: Implement `js/ui/calculator.js`** per Interfaces; `holdingDays` from select; validation mirrors Task 4's RangeError conditions pre-emptively.
-- [ ] **Step 2: Call from `detail-dialog.js` `open()`** with current scrip.
-- [ ] **Step 3: Verify manually** — defaults pre-filled; edit buy price → numbers update; blank/`-1`/`abc` → field errors, no NaN anywhere; short vs long CGT row label changes.
+- [x] **Step 1: Implement `js/ui/calculator.js`** per Interfaces; `holdingDays` from select; validation mirrors Task 4's RangeError conditions pre-emptively.
+- [x] **Step 2: Call from `detail-dialog.js` `open()`** with current scrip.
+- [x] **Step 3: Verify manually** — defaults pre-filled; edit buy price → numbers update; blank/`-1`/`abc` → field errors, no NaN anywhere; short vs long CGT row label changes.
 - [ ] **Step 4: Commit** — `git add js/ui/calculator.js js/ui/detail-dialog.js && git commit -m "feat: NEPSE net P&L calculator in detail dialog"`
 
 ### Task 12: Error handling & final QA
@@ -270,6 +273,127 @@ assert.equal(r.netReceivable, 54423.09);     // 55000 - 198 - 8.25 - 25 - 345.66
 - Produces: on rejection → show `.js-retry-alert` (Bootstrap alert, "Could not load market data", `Retry` button `js-retry` re-runs `load()`); all render calls happen only after successful data.
 
 - [ ] **Step 1: Implement load()/retry wiring** in `js/app.js`.
-- [ ] **Step 2: Full-test sweep** — `node tests/format.test.mjs && node tests/analysis.test.mjs && node tests/profit-loss.test.mjs && node tests/nepse-data.test.mjs && node tests/screener.test.mjs` all pass.
+- [ ] **Step 2: Full-test sweep** — `node tests/analysis.test.mjs && node tests/format.test.mjs && node tests/nepse-data.test.mjs && node tests/profit-loss.test.mjs && node tests/screener.test.mjs && node tests/nepse-live-data.test.mjs && node tests/ui-security.test.mjs` all pass.
 - [ ] **Step 3: Manual QA checklist** (fix any failure before commit): keyboard-only tour (Tab/Enter/Esc, focus rings visible on buttons, rows, headers); color check — badges legible in both themes with glyph+text; theme persists, no FOUC; reduced-motion emulation kills stagger/count-up/pulse/chart anim; empty search → row + polite count; dialog reopen after Esc twice works; mobile 375px → sticky column + scroll; console has no errors.
 - [ ] **Step 4: Commit** — `git add -A && git commit -m "feat: data load error handling and final QA polish"`
+
+### Task 13: YONEPSE live data integration
+
+**Files:**
+- Modify: `js/config.js`
+- Modify: `js/data/nepse-data.js`
+- Modify: `js/app.js`
+- Modify: `js/utils/format.js`
+- Modify: `js/ui/screener.js`
+- Modify: `js/ui/top10.js`
+- Test: `tests/nepse-live-data.test.mjs`
+- Test: `tests/ui-security.test.mjs`
+
+**Interfaces:**
+- Consumes: YONEPSE public JSON endpoints from `js/config.js`.
+- Produces: `fetchNepseData(fetchImpl, options)` with injected fetch, live normalization, and deterministic mock fallback; `buildLiveDatasetFromPayload(payload, options)`; `escapeHtml`; dynamic sector option helpers and escaped table cell helpers.
+
+- [x] **Step 1: Write failing tests** for live payload normalization, injected fetch, invalid payloads, offline fallback, dynamic sector options, and HTML escaping.
+- [x] **Step 2: Run new tests** and observe expected failures before implementation.
+- [x] **Step 3: Implement** YONEPSE config constants, `buildLiveDatasetFromPayload`, injected `fetchNepseData`, dynamic sector options, `escapeHtml`, and escaped table rendering.
+- [x] **Step 4: Wire browser fetch** through `js/app.js`.
+- [x] **Step 5: Run full test sweep** — `node tests/analysis.test.mjs && node tests/format.test.mjs && node tests/nepse-data.test.mjs && node tests/profit-loss.test.mjs && node tests/screener.test.mjs && node tests/nepse-live-data.test.mjs && node tests/ui-security.test.mjs`.
+- [ ] **Step 6: Commit** — `git add js/config.js js/data/nepse-data.js js/app.js js/utils/format.js js/ui/screener.js js/ui/top10.js tests/nepse-live-data.test.mjs tests/ui-security.test.mjs docs && git commit -m "feat: integrate YONEPSE live NEPSE data with safe fallback"`
+
+### Task 14: Next Session Bias market prediction block
+
+**Files:**
+- Create: `js/core/market-prediction.js`
+- Create: `js/ui/market-prediction.js`
+- Create: `tests/market-prediction.test.mjs`
+- Create: `tests/ui-market-prediction.test.mjs`
+- Modify: `index.html`
+- Modify: `js/app.js`
+- Modify: `docs/superpowers/specs/2026-12-08-nepse-signal-screener-design.md`
+- Modify: `docs/superpowers/plans/2026-12-08-nepse-signal-screener.md`
+
+**Interfaces:**
+- Consumes: `SIGNALS` from `js/config.js`, `escapeHtml` from `js/utils/format.js`, and annotated scrips produced by `annotateScrip`.
+- Produces: `predictNextSessionBias(annotated) -> { bias, confidence, drivers, score, stats, explanation }` in `js/core/market-prediction.js`.
+- Produces: `marketPredictionMarkup(prediction) -> string` and `renderMarketPrediction(container, prediction)` in `js/ui/market-prediction.js`.
+- Produces stable DOM wiring: section `aria-labelledby="market-prediction-heading"`, heading `#market-prediction-heading` with text `Market bias`, and renderer target `#market-prediction` between `#kpi-grid` and `#top10-heading`.
+
+**Prediction rules:**
+- Signal balance: `(buy - sell) / total`, weight `0.30`.
+- Trend breadth: fraction above SMA20 mapped to `[-1, 1]`, weight `0.25`.
+- Return trend: average 30D return normalized across `[-10, 10]`, weight `0.25`.
+- Volume participation: average volume surge normalized across `[0, 3]`, weight `0.10`.
+- RSI pressure: median RSI above 50 normalized across `[0, 30]`, weight `0.10`.
+- Score clamps to `[-1, 1]`.
+- Bias is `Bullish` when `score >= 0.25`, `Bearish` when `score <= -0.25`, otherwise `Neutral`.
+- Confidence is `Math.round(Math.abs(score) * 100)`.
+- Drivers are weighted components with absolute contribution `>= 0.05`.
+- Median RSI `> 72` subtracts `0.25`; median RSI `> 68` subtracts `0.10`.
+- Invalid/empty input returns `bias: 'Insufficient Data'`, confidence `0`, no drivers, no stats.
+- UI must escape bias, driver labels, driver details, and the explanation, and show `Not enough analyzed scrips yet` for insufficient data.
+- UI disclaimer is `Algorithmic projection based on 30-day market behavior — not financial advice.`
+
+- [x] **Step 1: Write failing core tests** in `tests/market-prediction.test.mjs` for invalid input, missing metrics, bullish, bearish, neutral, overbought pressure, and confidence bounds.
+- [x] **Step 2: Run `node tests/market-prediction.test.mjs`** and observe the missing-module failure before implementation.
+- [x] **Step 3: Implement `predictNextSessionBias`** in `js/core/market-prediction.js` and pass the core test.
+- [x] **Step 4: Write failing UI tests** in `tests/ui-market-prediction.test.mjs` for markup, confidence text, driver list, escaping, container rendering, insufficient data, and app wiring.
+- [x] **Step 5: Implement `marketPredictionMarkup` and `renderMarketPrediction`** in `js/ui/market-prediction.js`, then add the index section and app render call.
+- [x] **Step 6: Run the full test sweep** — `node tests/market-prediction.test.mjs && node tests/ui-market-prediction.test.mjs && node tests/analysis.test.mjs && node tests/format.test.mjs && node tests/nepse-data.test.mjs && node tests/profit-loss.test.mjs && node tests/screener.test.mjs && node tests/nepse-live-data.test.mjs && node tests/ui-security.test.mjs`.
+- [ ] **Step 7: Commit** — `git add js/core/market-prediction.js js/ui/market-prediction.js tests/market-prediction.test.mjs tests/ui-market-prediction.test.mjs index.html js/app.js docs && git commit -m "feat: add next session market bias prediction"`
+
+### Task 15: Visible Next Session Bias explanation
+
+**Files:**
+- Modify: `js/core/market-prediction.js`
+- Modify: `tests/market-prediction.test.mjs`
+- Modify: `js/ui/market-prediction.js`
+- Modify: `tests/ui-market-prediction.test.mjs`
+- Modify: `docs/superpowers/specs/2026-12-08-nepse-signal-screener-design.md`
+- Modify: `docs/superpowers/plans/2026-12-08-nepse-signal-screener.md`
+
+**Interfaces:**
+- Produces: `predictNextSessionBias(annotated) -> { bias, confidence, drivers, score, stats, explanation }`.
+- Produces: visible `<p class="prediction-explanation ...">` rendered beneath confidence and above the driver list.
+
+**Explanation rules:**
+- Insufficient data explains that there are not enough analyzed scrips.
+- Bullish and bearish explanations include confidence strength (`weak`, `moderate`, or `strong`), the bias direction, and whether the top drivers point higher or lower.
+- Neutral explanations say signals are pulling in opposite directions.
+- No-driver cases fall back to a mixed-signal explanation.
+- UI must escape the explanation text.
+
+- [x] **Step 1: Write failing core tests** in `tests/market-prediction.test.mjs` for bullish, bearish, neutral, and insufficient-data explanation text.
+- [x] **Step 2: Run `node tests/market-prediction.test.mjs`** and observe the missing `explanation` assertion failure.
+- [x] **Step 3: Implement explanation generation** in `js/core/market-prediction.js` and pass the core test.
+- [x] **Step 4: Write failing UI tests** in `tests/ui-market-prediction.test.mjs` for the visible explanation paragraph, placement, and escaping.
+- [x] **Step 5: Implement explanation rendering** in `js/ui/market-prediction.js` and pass the UI test.
+- [x] **Step 6: Run the full test sweep** — `node tests/market-prediction.test.mjs && node tests/ui-market-prediction.test.mjs && node tests/analysis.test.mjs && node tests/format.test.mjs && node tests/nepse-data.test.mjs && node tests/profit-loss.test.mjs && node tests/screener.test.mjs && node tests/nepse-live-data.test.mjs && node tests/ui-security.test.mjs`.
+- [ ] **Step 7: Commit** — `git add js/core/market-prediction.js js/ui/market-prediction.js tests/market-prediction.test.mjs tests/ui-market-prediction.test.mjs docs && git commit -m "feat: explain next session market bias"`
+
+### Task 16: Live NEPSE index hero card
+
+**Files:**
+- Modify: `js/config.js`
+- Modify: `js/data/nepse-data.js`
+- Create: `js/ui/live-index.js`
+- Modify: `index.html`
+- Modify: `js/app.js`
+- Modify: `assets/css/app.css`
+- Create: `tests/nepse-index.test.mjs`
+- Create: `tests/ui-live-index.test.mjs`
+- Modify: `docs/superpowers/specs/2026-12-08-nepse-signal-screener-design.md`
+- Modify: `docs/superpowers/plans/2026-12-08-nepse-signal-screener.md`
+
+**Interfaces:**
+- Produces: `YONEPSE_INDICES_ENDPOINT` and `LIVE_DATA.indexPollMs` (60000).
+- Produces: `buildIndexSnapshotFromPayload(payload)` accepting an array, `{ data: [...] }`, or `{ rows: [...] }`; selects the `NEPSE Index` row case-insensitively, requires a finite `currentValue` (fallback `close`), returns `null` otherwise.
+- Produces: `fetchNepseIndex(fetchImpl)` reusing `fetchJson` retries and returning `null` on any failure.
+- Produces: `liveIndexMarkup`, `liveIndexLoadingMarkup`, `liveIndexUnavailableMarkup`, `renderLiveIndex`, `initLiveIndex` in `js/ui/live-index.js`.
+
+- [x] **Step 1: Write failing tests** in `tests/nepse-index.test.mjs` for payload shapes, case-insensitive row selection, `close` fallback, invalid payloads, and `fetchNepseIndex` success/failure paths.
+- [x] **Step 2: Write failing UI tests** in `tests/ui-live-index.test.mjs` for markup (value, glyphs, colors, range marker, escaping, states) and `initLiveIndex` painting, stale handling, and event delegation.
+- [x] **Step 3: Implement** config constants, normalizer, and fetcher, then `js/ui/live-index.js`, and pass the tests.
+- [x] **Step 4: Wire the UI** — add the `#live-index` section above the market summary in `index.html`, call `initLiveIndex` in `js/app.js` `init()` independently of `loadScrips()`, and add `.live-index__value`/`.live-index__change` CSS.
+- [x] **Step 5: Run the full test sweep** — all 11 test files pass.
+- [x] **Step 6: Update spec doc** with the live index card section and expanded sweep command.
+- [ ] **Step 7: Commit** — `git add js/config.js js/data/nepse-data.js js/ui/live-index.js index.html js/app.js assets/css/app.css tests/nepse-index.test.mjs tests/ui-live-index.test.mjs docs && git commit -m "feat: live NEPSE index hero card with 60s auto-refresh"`

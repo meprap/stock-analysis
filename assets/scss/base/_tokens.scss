@@ -1,0 +1,39 @@
+:root {
+  --bg-surface: #FAF7F1;
+  --bg-card: #FFFDF9;
+  --bg-raise: #F1EBDD;
+  --text-primary: #16130E;
+  --text-muted: #6E655A;
+  --border-subtle: #E4DCCE;
+  --border-strong: #C9BFAE;
+  --accent: #C8452A;
+  --accent-ink: #FFF8F2;
+  --signal-buy: #1C6E4A;
+  --signal-sell: #B02A1E;
+  --signal-hold: #7A5200;
+  --market-rise: #1C6E4A;
+  --market-fall: #B02A1E;
+  --focus-ring: #C8452A;
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-ui: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-bs-theme="dark"] {
+  --bg-surface: #14110C;
+  --bg-card: #1C1811;
+  --bg-raise: #262017;
+  --text-primary: #F2EDE3;
+  --text-muted: #A89D8C;
+  --border-subtle: #2E271D;
+  --border-strong: #43392B;
+  --accent: #E4633F;
+  --accent-ink: #1A0E08;
+  --signal-buy: #5FB47E;
+  --signal-sell: #EF7263;
+  --signal-hold: #D2A24A;
+  --market-rise: #5FB47E;
+  --market-fall: #EF7263;
+  --focus-ring: #E4633F;
+}

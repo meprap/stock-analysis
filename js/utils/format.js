@@ -1,6 +1,16 @@
 // Display formatters — the single source of truth for how numbers and dates
 // render in the UI. Nepali-locale (en-IN) grouping for money and volume.
 
+export function escapeHtml(value) {
+  if (value === null || value === undefined) return '';
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 export function formatNpr(n, decimals = 2) {
   return 'Rs. ' + new Intl.NumberFormat('en-IN', {
     minimumFractionDigits: decimals,

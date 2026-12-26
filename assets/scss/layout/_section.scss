@@ -1,0 +1,187 @@
+main {
+  padding-top: var(--header-offset, 160px);
+  padding-bottom: 3rem;
+}
+
+.c-section {
+  margin: 0 0 2.25rem;
+  scroll-margin-top: calc(var(--header-offset, 160px) + 1rem);
+}
+
+.c-section:last-child {
+  margin-bottom: 0;
+}
+
+.c-market-overview {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  align-items: start;
+
+  @media (max-width: 720px) {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+}
+
+.c-section__title {
+  margin-bottom: 1rem;
+  font-size: 1.625rem;
+}
+
+.c-share-n-gold {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  align-items: start;
+
+  @media (max-width: 720px) {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+}
+
+.c-gold-price {
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.75rem;
+  background: var(--bg-card);
+  padding: clamp(1rem, 3vw, 1.75rem);
+  display: grid;
+  gap: 1rem;
+}
+
+.c-gold__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 1rem;
+}
+
+.c-gold__headline {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.c-gold__label {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.c-gold__value {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 650;
+  line-height: 1.05;
+}
+
+.c-gold__value--loading {
+  color: var(--text-muted);
+}
+
+.c-gold__change {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.c-gold__meta {
+  margin-top: auto;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+.c-gold__tomorrow {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.c-gold__tomorrow-label {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-right: 0.5rem;
+}
+
+.c-gold__nepal {
+  margin-top: 0.5rem;
+  font-size: 0.9375rem;
+}
+
+.c-gold__nepal-label {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+.c-gold__nepal-value {
+  font-weight: 650;
+  display: block;
+  margin-bottom: 0.125rem;
+}
+
+.c-gold__nepal-rate {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  display: block;
+}
+
+.c-gold__nepal-breakdown {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  display: block;
+  margin-top: 0.125rem;
+}
+
+.c-gold__manual {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.c-gold__manual-label {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.c-gold__manual-input-wrap {
+  flex-wrap: wrap;
+}
+
+.c-gold__manual-input-wrap .c-field__input {
+  width: 140px;
+}
+
+.c-gold__manual-updated {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  margin-top: 0.5rem;
+}
+
+.c-section__accent {
+  color: var(--accent);
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}

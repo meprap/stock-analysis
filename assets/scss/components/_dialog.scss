@@ -1,0 +1,239 @@
+.c-dialog {
+  width: min(860px, calc(100% - 2rem));
+  max-height: calc(100vh - 3rem);
+  padding: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.875rem;
+  background: var(--bg-card);
+  color: var(--text-primary);
+}
+
+.c-dialog::backdrop {
+  background: rgba(9, 14, 24, 0.54);
+}
+
+.c-dialog__panel {
+  display: grid;
+  gap: 1rem;
+  max-height: calc(100vh - 3rem);
+  padding: 1.25rem;
+  overflow-y: auto;
+}
+
+.c-dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.c-dialog__title {
+  font-size: 1.625rem;
+}
+
+.c-dialog__close {
+  border-color: var(--border-subtle);
+  background: transparent;
+}
+
+.c-dialog__symbol {
+  font-weight: 700;
+}
+
+.c-dialog__company {
+  margin-left: 0.5rem;
+  color: var(--text-muted);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.c-dialog__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: 0.75rem;
+  vertical-align: middle;
+}
+
+.c-dialog__sector {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+.c-dialog__chart {
+  position: relative;
+  height: 280px;
+  min-height: 260px;
+  padding: 0.5rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.75rem;
+  background: var(--bg-raise);
+}
+
+.c-dialog__chart canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.c-dialog__stats {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.c-dialog__stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 0.75rem;
+}
+
+.c-dialog__stat {
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.625rem;
+  background: var(--bg-card);
+}
+
+.c-dialog__stat-label {
+  margin: 0 0 0.25rem;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.c-dialog__stat-value {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.c-dialog__breakdown-head {
+  padding-bottom: 0.375rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.c-dialog__reasons {
+  display: grid;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.c-dialog__reason {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  column-gap: 0.625rem;
+  row-gap: 0.125rem;
+  padding: 0.5rem 0.625rem;
+  border: 1px solid var(--border-subtle);
+  border-left-width: 3px;
+  border-radius: 0.5rem;
+}
+
+.c-dialog__reason--pass {
+  border-left-color: var(--signal-buy);
+}
+
+.c-dialog__reason--fail {
+  border-left-color: var(--signal-sell);
+}
+
+.c-dialog__reason-icon {
+  grid-row: 1 / span 2;
+  font-weight: 700;
+}
+
+.c-dialog__reason--pass .c-dialog__reason-icon {
+  color: var(--signal-buy);
+}
+
+.c-dialog__reason--fail .c-dialog__reason-icon {
+  color: var(--signal-sell);
+}
+
+.c-dialog__reason-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.c-dialog__reason-detail {
+  grid-column: 2;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+.c-dialog__breakdown {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.c-dialog__calc {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 1rem;
+}
+
+.c-calc {
+  display: grid;
+  gap: 0.875rem;
+}
+
+.c-calc__sell {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.c-calc__summary {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.c-calc__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.375rem 0;
+  border-bottom: 1px dashed var(--border-subtle);
+}
+
+.c-calc__row:last-child {
+  border-bottom: 0;
+}
+
+.c-calc__row-label {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.c-calc__row-value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.c-calc__row--net {
+  margin-top: 0.25rem;
+  padding-top: 0.625rem;
+  border-top: 1px solid var(--border-strong);
+  border-bottom: 0;
+}
+
+.c-calc__row--net .c-calc__row-label {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.c-calc__hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.c-dialog__placeholder {
+  color: var(--text-muted);
+}

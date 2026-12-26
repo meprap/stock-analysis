@@ -1,5 +1,5 @@
 import { SECTORS, SIGNALS } from '../config.js';
-import { formatNpr, formatPct, formatSurge } from '../utils/format.js';
+import { escapeHtml, formatNpr, formatPct, formatSurge } from '../utils/format.js';
 
 const SORT_KEYS = {
   returnPct: function getReturnPct(row) {
@@ -60,6 +60,51 @@ export function sortRows(rows, key, dir) {
     });
 }
 
+export function buildSectorOptions(rows, fallback) {
+  const sectors = [];
+  const seen = Object.create(null);
+
+  function addSector(value) {
+    const sector = typeof value === 'string' ? value.trim() : '';
+    if (!sector || seen[sector]) return;
+    seen[sector] = true;
+    sectors.push(sector);
+  }
+
+  if (Array.isArray(rows)) {
+    rows.forEach(function addRowSector(row) {
+      if (row) addSector(row.sector);
+    });
+  }
+
+  if (!sectors.length && Array.isArray(fallback)) {
+    fallback.forEach(addSector);
+  }
+
+  return sectors.sort(function compareSectors(a, b) {
+    if (a < b) return -1;
+    if (a > b) return 1;
+    return 0;
+  });
+}
+
+export function sectorOptionMarkup(sector) {
+  const escaped = escapeHtml(sector);
+  return '<option value="' + escaped + '">' + escaped + '</option>';
+}
+
+export function screenerCells(scrip) {
+  return [
+    '<td><span class="c-screener__symbol">' + escapeHtml(scrip.symbol) + '</span></td>',
+    '<td>' + escapeHtml(scrip.sector) + '</td>',
+    '<td class="c-table__num">' + formatNpr(scrip.ltp) + '</td>',
+    '<td>' + returnMarkup(scrip.metrics.returnPct) + '</td>',
+    '<td class="c-table__num">' + scrip.rsi14.toFixed(2) + '</td>',
+    '<td class="c-table__num">' + formatSurge(scrip.metrics.volumeSurge) + '</td>',
+    '<td>' + signalMarkup(scrip) + '</td>',
+  ];
+}
+
 function signalClass(signal) {
   if (signal === SIGNALS.BUY) return 'c-badge--buy';
   if (signal === SIGNALS.SELL) return 'c-badge--sell';
@@ -69,14 +114,14 @@ function signalClass(signal) {
 function returnMarkup(returnPct) {
   const glyph = returnPct >= 0 ? '▲' : '▼';
   const color = returnPct >= 0 ? 'var(--signal-buy)' : 'var(--signal-sell)';
-  return '<span class="num" style="color:' + color + '">' + glyph + ' ' + formatPct(returnPct) + '</span>';
+  return '<span class="c-table__change" style="color:' + color + '">' + glyph + ' ' + formatPct(returnPct) + '</span>';
 }
 
 function signalMarkup(scrip) {
-  const pulse = scrip.signal === SIGNALS.BUY
-    ? '<span class="c-pulse-dot" aria-hidden="true"></span> '
+  const dot = scrip.signal === SIGNALS.BUY
+    ? '<span class="c-dot" aria-hidden="true"></span>'
     : '';
-  return '<span class="' + signalClass(scrip.signal) + '">' + pulse + scrip.signal + '</span>';
+  return '<span class="c-badge ' + signalClass(scrip.signal) + '">' + dot + escapeHtml(scrip.signal) + '</span>';
 }
 
 function rowMarkup(scrip, onSelect) {
@@ -85,15 +130,7 @@ function rowMarkup(scrip, onSelect) {
   row.setAttribute('role', 'button');
   row.setAttribute('aria-label', scrip.symbol + ' — open detail');
 
-  row.innerHTML = [
-    '<td class="c-screener__symbol"><span class="fw-semibold num">' + scrip.symbol + '</span></td>',
-    '<td>' + scrip.sector + '</td>',
-    '<td class="num">' + formatNpr(scrip.ltp) + '</td>',
-    '<td>' + returnMarkup(scrip.metrics.returnPct) + '</td>',
-    '<td class="num">' + scrip.rsi14.toFixed(2) + '</td>',
-    '<td class="num">' + formatSurge(scrip.metrics.volumeSurge) + '</td>',
-    '<td>' + signalMarkup(scrip) + '</td>',
-  ].join('');
+  row.innerHTML = screenerCells(scrip).join('');
 
   function open() {
     if (typeof onSelect === 'function') onSelect(scrip);
@@ -117,11 +154,12 @@ function firstElement(container, selector) {
   return document.querySelector(selector);
 }
 
-function populateSectorOptions(select) {
+function populateSectorOptions(select, sectors) {
   if (!select) return;
+  const list = Array.isArray(sectors) ? sectors : [];
   const options = ['<option value="ALL" selected>All sectors</option>'];
-  SECTORS.forEach(function (sector) {
-    options.push('<option value="' + sector + '">' + sector + '</option>');
+  list.forEach(function (sector) {
+    options.push(sectorOptionMarkup(sector));
   });
   select.innerHTML = options.join('');
 }
@@ -181,7 +219,7 @@ export function initScreener(config) {
     syncSortState(table, state.sortKey, state.dir);
   }
 
-  populateSectorOptions(sectorSelect);
+  populateSectorOptions(sectorSelect, buildSectorOptions(annotated, SECTORS));
   syncSignalPills(signalGroup, state.signal);
 
   if (search) {

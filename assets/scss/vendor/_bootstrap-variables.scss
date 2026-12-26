@@ -1,0 +1,10 @@
+// Bootstrap variable overrides only. Do not redefine Bootstrap defaults here.
+// Values mirror assets/scss/base/_tokens.scss literals; Bootstrap color
+// functions (to-rgb, shift-color) require real Sass colors, not var() strings.
+$font-family-sans-serif: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+$body-bg: #FAF7F1;
+$body-color: #16130E;
+$link-color: #C8452A;
+$body-bg-dark: #14110C;
+$body-color-dark: #F2EDE3;
+$link-color-dark: #E4633F;

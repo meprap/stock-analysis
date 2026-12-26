@@ -1,0 +1,15 @@
+[data-bs-theme="dark"] {
+  color-scheme: dark;
+}
+
+[data-bs-theme="dark"] .c-badge--buy,
+[data-bs-theme="dark"] .c-badge--sell,
+[data-bs-theme="dark"] .c-badge--hold {
+  color: color-mix(in srgb, currentColor 75%, white);
+}
+
+[data-bs-theme="dark"] .market-direction--up,
+[data-bs-theme="dark"] .market-direction--down,
+[data-bs-theme="dark"] .market-direction--flat {
+  color: color-mix(in srgb, currentColor 72%, white);
+}

@@ -6,7 +6,6 @@ import { formatPct } from '../utils/format.js';
 
 const COUNT_DURATION = 0.5;
 const ENTER_DURATION = 0.25;
-const ENTER_STAGGER = 0.05;
 
 function cubicBezierEase(x1, y1, x2, y2) {
   const cx = 3 * x1;
@@ -65,27 +64,24 @@ function formatInteger(value) {
 
 function renderCard(label, id, initialValue, valueStyle) {
   const style = valueStyle ? ' style="color: ' + valueStyle + '"' : '';
+
   return (
-    '<div class="col-6 col-lg-3">' +
-      '<div class="c-card p-3 h-100">' +
-        '<p class="c-card__label small text-body-secondary mb-1">' + label + '</p>' +
-        '<p class="c-card__value num h4 mb-0"' + style + ' id="' + id + '">' + initialValue + '</p>' +
-      '</div>' +
-    '</div>'
+    '<article class="c-card c-kpi col d-grid align-content-start gap-2 p-3">' +
+      '<p class="c-kpi__label">' + label + '</p>' +
+      '<p class="c-kpi__value"' + style + ' id="' + id + '">' + initialValue + '</p>' +
+    '</article>'
   );
 }
 
 function renderTopSectorCard() {
   return (
-    '<div class="col-6 col-lg-3">' +
-      '<div class="c-card p-3 h-100">' +
-        '<p class="c-card__label small text-body-secondary mb-1">Top Performing Sector</p>' +
-        '<p class="c-card__value h4 mb-0">' +
-          '<span id="kpi-top-sector">—</span> ' +
-          '<span class="num" id="kpi-top-return">+0.00%</span>' +
-        '</p>' +
-      '</div>' +
-    '</div>'
+    '<article class="c-card c-kpi col d-grid align-content-start gap-2 p-3">' +
+      '<p class="c-kpi__label">Top Performing Sector</p>' +
+      '<p class="c-kpi__value">' +
+        '<span id="kpi-top-sector">\u2014</span> ' +
+        '<span class="c-kpi__metric" id="kpi-top-return">+0.00%</span>' +
+      '</p>' +
+    '</article>'
   );
 }
 
@@ -96,7 +92,7 @@ export function renderKpis(container, annotated) {
   const green = annotated.filter((scrip) => scrip.signal === SIGNALS.BUY).length;
   const red = annotated.filter((scrip) => scrip.signal === SIGNALS.SELL).length;
   const leader = sectorLeader(annotated);
-  const topSector = leader.sector || '—';
+  const topSector = leader.sector || '\u2014';
 
   const previousMatcher = activeMatchers.get(container);
   if (previousMatcher && typeof previousMatcher.revert === 'function') {
@@ -162,15 +158,15 @@ export function renderKpis(container, annotated) {
         return;
       }
 
-      const cards = Array.from(container.querySelectorAll('.col-6 > .c-card'));
+      const cards = Array.from(container.querySelectorAll('.c-kpi'));
       if (cards.length > 0) {
+        const timeline = gsap.timeline();
         gsap.set(cards, { opacity: 0, y: 8 });
-        gsap.to(cards, {
+        timeline.to(cards, {
           opacity: 1,
           y: 0,
           duration: ENTER_DURATION,
           ease: EASE_OUT_EXPO,
-          stagger: ENTER_STAGGER,
         });
       }
 

@@ -1,0 +1,61 @@
+.c-alert {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.75rem;
+  background: var(--bg-card);
+}
+
+.js-retry-alert {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  border: 1px solid color-mix(in srgb, var(--signal-sell) 35%, var(--border-subtle));
+  border-left: 0.3125rem solid var(--signal-sell);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--signal-sell) 8%, var(--bg-card));
+}
+
+.js-retry-alert[hidden] {
+  display: none !important;
+}
+
+.c-alert__text {
+  color: var(--text-primary);
+}
+
+.js-retry {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.5rem;
+  background: var(--bg-raise);
+  color: var(--text-primary);
+  cursor: pointer;
+  font-weight: 650;
+  transition: background-color 160ms var(--ease-out-expo), border-color 160ms var(--ease-out-expo);
+}
+
+.js-retry:hover {
+  border-color: var(--accent);
+}
+
+.js-retry:active {
+  background: color-mix(in srgb, var(--accent) 12%, var(--bg-raise));
+}
+
+.js-retry:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  .js-retry-alert {
+    grid-template-columns: 1fr;
+  }
+}

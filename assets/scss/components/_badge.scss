@@ -1,0 +1,44 @@
+.c-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 24px;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.c-badge--buy {
+  border-color: color-mix(in srgb, var(--signal-buy) 40%, var(--border-subtle));
+  background: color-mix(in srgb, var(--signal-buy) 12%, var(--bg-card));
+  color: color-mix(in srgb, var(--signal-buy) 72%, black);
+}
+
+.c-badge--sell {
+  border-color: color-mix(in srgb, var(--signal-sell) 40%, var(--border-subtle));
+  background: color-mix(in srgb, var(--signal-sell) 12%, var(--bg-card));
+  color: color-mix(in srgb, var(--signal-sell) 72%, black);
+}
+
+.c-badge--hold {
+  border-color: color-mix(in srgb, var(--signal-hold) 40%, var(--border-subtle));
+  background: color-mix(in srgb, var(--signal-hold) 12%, var(--bg-card));
+  color: color-mix(in srgb, var(--signal-hold) 72%, black);
+}
+
+.c-dot {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--signal-buy);
+}
+
+.c-dot--buy {
+  background: var(--signal-buy);
+}

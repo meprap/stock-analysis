@@ -1,0 +1,46 @@
+.c-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.5rem;
+  background: var(--bg-raise);
+  color: var(--text-primary);
+  cursor: pointer;
+  font-weight: 650;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: background-color 160ms var(--ease-out-expo), border-color 160ms var(--ease-out-expo);
+}
+
+.c-button:hover {
+  border-color: var(--accent);
+}
+
+.c-button:active {
+  background: color-mix(in srgb, var(--accent) 12%, var(--bg-raise));
+}
+
+.c-button:focus-visible,
+.c-segmented__button:focus-visible,
+.c-field__input:focus-visible,
+.c-field__select:focus-visible,
+.c-table__sort:focus-visible,
+.c-screener__symbol:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.c-button--icon {
+  padding: 0;
+  font-size: 1.125rem;
+  line-height: 1;
+}
+
+.c-button--ghost {
+  background: transparent;
+}

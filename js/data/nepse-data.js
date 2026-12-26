@@ -1,4 +1,12 @@
-import { DATA_ENDPOINT, SECTORS } from '../config.js';
+import {
+  DATA_ENDPOINT,
+  SECTORS,
+  LIVE_DATA,
+  YONEPSE_SECURITIES_ENDPOINT,
+  YONEPSE_LTP_MANIFEST_ENDPOINT,
+  YONEPSE_LTP_MONTHLY_BASE,
+  YONEPSE_INDICES_ENDPOINT,
+} from '../config.js';
 
 const HISTORY_DAYS = 30;
 const SMA_WINDOW = 20;
@@ -181,6 +189,253 @@ function isValidScripShape(scrip) {
   return Boolean(scrip) && REQUIRED_FIELDS.every((field) => field in scrip);
 }
 
+function toFiniteNumber(value) {
+  const number = Number(value);
+  return Number.isFinite(number) ? number : null;
+}
+
+function normalizeSymbol(value) {
+  if (typeof value !== 'string' && typeof value !== 'number') return '';
+  return String(value).trim().toUpperCase();
+}
+
+function cleanText(value) {
+  if (typeof value !== 'string') return '';
+  return value.trim();
+}
+
+function roundTwo(value) {
+  return Math.round(value * 100) / 100;
+}
+
+function firstPositive(values) {
+  for (let i = 0; i < values.length; i += 1) {
+    const value = toFiniteNumber(values[i]);
+    if (value !== null && value > 0) return value;
+  }
+  return null;
+}
+
+function meanNumber(values) {
+  if (!values.length) return null;
+  let sum = 0;
+  for (let i = 0; i < values.length; i += 1) sum += values[i];
+  return sum / values.length;
+}
+
+function maxNumber(values) {
+  if (!values.length) return null;
+  let max = values[0];
+  for (let i = 1; i < values.length; i += 1) if (values[i] > max) max = values[i];
+  return max;
+}
+
+function minNumber(values) {
+  if (!values.length) return null;
+  let min = values[0];
+  for (let i = 1; i < values.length; i += 1) if (values[i] < min) min = values[i];
+  return min;
+}
+
+function isMonth(value) {
+  return typeof value === 'string' && /^\d{4}-\d{2}$/.test(value);
+}
+
+function subtractMonth(month, offset) {
+  const year = Number(month.slice(0, 4));
+  const monthNumber = Number(month.slice(5, 7));
+  const date = new Date(Date.UTC(year, monthNumber - 1 - offset, 1));
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`;
+}
+
+function chooseLtpMonths(manifest, requested) {
+  const max = Math.max(1, Math.min(Number(requested) || LIVE_DATA.ltpMonthsToFetch, LIVE_DATA.maxLtpMonths));
+  const seen = Object.create(null);
+  const months = [];
+
+  function addMonth(value) {
+    if (!isMonth(value) || seen[value]) return;
+    seen[value] = true;
+    months.push(value);
+  }
+
+  if (manifest && Array.isArray(manifest.availableMonths)) {
+    manifest.availableMonths.forEach(addMonth);
+  }
+
+  const latestMonth = cleanText(manifest && manifest.latestDate).slice(0, 7);
+  addMonth(latestMonth);
+
+  if (months.length < max) {
+    const base = latestMonth || months[0];
+    if (isMonth(base)) {
+      for (let offset = 0; months.length < max && offset < max * 4; offset += 1) {
+        addMonth(subtractMonth(base, offset));
+      }
+    }
+  }
+
+  return months.sort().reverse().slice(0, max);
+}
+
+async function fetchJson(fetchImpl, url, requestOptions) {
+  const attempts = Math.max(1, LIVE_DATA.retryAttempts);
+  let lastError = null;
+
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    try {
+      const response = await fetchImpl(url, requestOptions);
+      if (!response || !response.ok) {
+        throw new Error(`HTTP ${response ? response.status : 'no response'}`);
+      }
+      return await response.json();
+    } catch (error) {
+      lastError = error;
+    }
+  }
+
+  throw lastError || new Error(`Failed to load ${url}`);
+}
+
+function buildHistories(ltpMonths, minHistoryRows) {
+  const bySymbol = new Map();
+
+  if (!Array.isArray(ltpMonths)) return bySymbol;
+
+  ltpMonths.forEach(function addMonthRows(monthPayload) {
+    if (!monthPayload || typeof monthPayload !== 'object' || !monthPayload.series || typeof monthPayload.series !== 'object') return;
+
+    const dates = Array.isArray(monthPayload.dates) ? monthPayload.dates : [];
+    const columns = Array.isArray(monthPayload.columns) ? monthPayload.columns : ['dateIndex', 'ltp', 'volume', 'turnover', 'trades'];
+    const dateIndexColumn = Math.max(0, columns.indexOf('dateIndex'));
+    const ltpColumn = Math.max(1, columns.indexOf('ltp'));
+    const volumeColumn = Math.max(2, columns.indexOf('volume'));
+
+    Object.keys(monthPayload.series).forEach(function addSymbolRows(symbol) {
+      const normalizedSymbol = normalizeSymbol(symbol);
+      const rows = monthPayload.series[symbol];
+      if (!normalizedSymbol || !Array.isArray(rows)) return;
+
+      if (!bySymbol.has(normalizedSymbol)) bySymbol.set(normalizedSymbol, new Map());
+      const store = bySymbol.get(normalizedSymbol);
+
+      rows.forEach(function addRow(row) {
+        if (!Array.isArray(row)) return;
+        const dateIndex = Number(row[dateIndexColumn]);
+        if (!Number.isInteger(dateIndex) || dateIndex < 0 || dateIndex >= dates.length) return;
+
+        const date = cleanText(dates[dateIndex]);
+        const close = toFiniteNumber(row[ltpColumn]);
+        const volume = toFiniteNumber(row[volumeColumn]);
+        if (!date || close === null || close <= 0) return;
+
+        store.set(date, {
+          date,
+          close,
+          volume: volume !== null && volume > 0 ? Math.round(volume) : 0,
+        });
+      });
+    });
+  });
+
+  const histories = new Map();
+  bySymbol.forEach(function finalizeSymbol(store, symbol) {
+    const rows = Array.from(store.values()).sort(function compareDates(a, b) {
+      if (a.date < b.date) return -1;
+      if (a.date > b.date) return 1;
+      return 0;
+    });
+    histories.set(symbol, rows.slice(Math.max(0, rows.length - minHistoryRows)));
+  });
+
+  return histories;
+}
+
+function securityCompanyName(security) {
+  if (!security || typeof security !== 'object') return '';
+  return cleanText(security.companyName) || cleanText(security.securityName) || cleanText(security.name);
+}
+
+function buildLiveRecord(quote, security, history, options) {
+  const minHistoryRows = Math.max(1, Number(options && options.minHistoryRows) || LIVE_DATA.minHistoryRows);
+  if (!quote || typeof quote !== 'object') return null;
+
+  const symbol = normalizeSymbol(quote.symbol);
+  if (!symbol || !Array.isArray(history) || history.length < minHistoryRows) return null;
+
+  const rows = history.slice(-minHistoryRows);
+  const closes = rows.map(function getClose(row) {
+    return row.close;
+  });
+  const volumes = rows.map(function getVolume(row) {
+    return row.volume;
+  });
+
+  const ltp = firstPositive([quote.ltp, closes[closes.length - 1]]);
+  const prevClose = firstPositive([quote.previous_close, closes.length > 1 ? closes[closes.length - 2] : ltp]);
+  if (ltp === null || prevClose === null) return null;
+
+  const quoteVolume = toFiniteNumber(quote.volume);
+  if (quoteVolume !== null && quoteVolume > 0) {
+    volumes[volumes.length - 1] = Math.round(quoteVolume);
+  }
+
+  const avgVolume30d = meanNumber(volumes);
+  const todayVolume = quoteVolume !== null && quoteVolume > 0 ? Math.round(quoteVolume) : rows[rows.length - 1].volume;
+  const high30d = maxNumber(closes);
+  const low30d = minNumber(closes);
+  const sma20 = meanNumber(closes.slice(-SMA_WINDOW));
+
+  if (avgVolume30d === null || avgVolume30d <= 0 || high30d === null || low30d === null || sma20 === null) return null;
+  if (todayVolume === null || todayVolume === undefined || !(todayVolume > 0)) return null;
+
+  return {
+    symbol,
+    companyName: securityCompanyName(security) || cleanText(quote.name) || symbol,
+    sector: cleanText(security && security.sectorName) || LIVE_DATA.defaultSector,
+    ltp: roundTwo(ltp),
+    prevClose: roundTwo(prevClose),
+    high30d: roundTwo(high30d),
+    low30d: roundTwo(low30d),
+    price30dAgo: roundTwo(closes[0]),
+    avgVolume30d: roundTwo(avgVolume30d),
+    todayVolume: Math.round(todayVolume),
+    rsi14: computeRsi(closes),
+    sma20: roundTwo(sma20),
+    history30d: rows.map(function toHistoryPoint(row) {
+      return { date: row.date, close: row.close };
+    }),
+  };
+}
+
+export function buildLiveDatasetFromPayload(payload, options) {
+  const quoteRows = payload && Array.isArray(payload.quoteRows) ? payload.quoteRows : [];
+  const securityRows = payload && Array.isArray(payload.securityRows) ? payload.securityRows : [];
+  const ltpMonths = payload && Array.isArray(payload.ltpMonths) ? payload.ltpMonths : [];
+
+  if (!quoteRows.length) return [];
+
+  const securityBySymbol = new Map();
+  securityRows.forEach(function indexSecurity(row) {
+    if (!row || typeof row !== 'object') return;
+    const symbol = normalizeSymbol(row.symbol);
+    if (symbol) securityBySymbol.set(symbol, row);
+  });
+
+  const histories = buildHistories(ltpMonths, Math.max(1, Number(options && options.minHistoryRows) || LIVE_DATA.minHistoryRows));
+  const records = [];
+
+  quoteRows.forEach(function addRecord(quote) {
+    const symbol = normalizeSymbol(quote && quote.symbol);
+    if (!symbol) return;
+
+    const record = buildLiveRecord(quote, securityBySymbol.get(symbol), histories.get(symbol), options);
+    if (record) records.push(record);
+  });
+
+  return records;
+}
+
 export function buildDataset() {
   const dates = datesEndingToday();
   return SCRIP_SPECS.map((spec) => {
@@ -191,26 +446,132 @@ export function buildDataset() {
   });
 }
 
-export async function fetchNepseData() {
-  if (!DATA_ENDPOINT) return buildDataset();
+function resolveFetch(fetchImpl) {
+  if (typeof fetchImpl === 'function') return fetchImpl;
 
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    try {
-      const response = await fetch(DATA_ENDPOINT);
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
-      }
-      const payload = await response.json();
-      if (!Array.isArray(payload) || payload.length !== SCRIP_SPECS.length || !payload.every(isValidScripShape)) {
-        throw new Error('Invalid dataset shape');
-      }
-      return payload;
-    } catch (error) {
-      if (attempt === 1) {
-        return buildDataset();
-      }
-    }
+  if (
+    typeof globalThis !== 'undefined' &&
+    typeof globalThis.fetch === 'function' &&
+    typeof globalThis.location !== 'undefined'
+  ) {
+    return function browserFetch(url, requestOptions) {
+      return globalThis.fetch(url, requestOptions);
+    };
   }
 
-  return buildDataset();
+  return null;
+}
+
+export async function fetchNepseData(fetchImpl, options) {
+  if (!DATA_ENDPOINT) return buildDataset();
+
+  const activeFetch = resolveFetch(fetchImpl);
+  if (!activeFetch) return buildDataset();
+
+  try {
+    const quoteRows = await fetchJson(activeFetch, DATA_ENDPOINT);
+    if (!Array.isArray(quoteRows) || !quoteRows.length) {
+      throw new Error('Invalid quote payload');
+    }
+
+    const securitiesPayload = await fetchJson(activeFetch, YONEPSE_SECURITIES_ENDPOINT);
+    if (!Array.isArray(securitiesPayload)) {
+      throw new Error('Invalid securities payload');
+    }
+
+    const manifest = await fetchJson(activeFetch, YONEPSE_LTP_MANIFEST_ENDPOINT);
+    if (!manifest || typeof manifest !== 'object') {
+      throw new Error('Invalid LTP manifest payload');
+    }
+
+    const months = chooseLtpMonths(
+      manifest,
+      options && options.ltpMonthsToFetch ? options.ltpMonthsToFetch : LIVE_DATA.ltpMonthsToFetch
+    );
+    const ltpMonths = [];
+
+    for (let i = 0; i < months.length; i += 1) {
+      try {
+        const monthPayload = await fetchJson(activeFetch, `${YONEPSE_LTP_MONTHLY_BASE}/${months[i]}.json`);
+        if (monthPayload && monthPayload.series) {
+          ltpMonths.push(monthPayload);
+        }
+      } catch (error) {
+        if (!ltpMonths.length) throw error;
+        break;
+      }
+    }
+
+    const dataset = buildLiveDatasetFromPayload(
+      { quoteRows, securityRows: securitiesPayload, ltpMonths },
+      options
+    );
+    const minLiveScrips =
+      options && options.minLiveScrips ? options.minLiveScrips : LIVE_DATA.minScrips;
+
+    if (dataset.length < minLiveScrips) {
+      throw new Error(`Only ${dataset.length} live scrips normalized`);
+    }
+
+    return dataset;
+  } catch (error) {
+    return buildDataset();
+  }
+}
+
+const INDEX_TARGET = 'nepse index';
+
+function indexRowMatches(row) {
+  if (!row || typeof row !== 'object') return false;
+  return cleanText(row.index).toLowerCase() === INDEX_TARGET;
+}
+
+function normalizeIndexRow(row) {
+  const currentValue = toFiniteNumber(row.currentValue);
+  const value = currentValue !== null ? currentValue : toFiniteNumber(row.close);
+  if (value === null || value <= 0) return null;
+
+  return {
+    index: cleanText(row.index) || 'NEPSE Index',
+    value,
+    change: toFiniteNumber(row.change),
+    perChange: toFiniteNumber(row.perChange),
+    high: toFiniteNumber(row.high),
+    low: toFiniteNumber(row.low),
+    previousClose: toFiniteNumber(row.previousClose),
+    fiftyTwoWeekHigh: toFiniteNumber(row.fiftyTwoWeekHigh),
+    fiftyTwoWeekLow: toFiniteNumber(row.fiftyTwoWeekLow),
+    generatedTime: cleanText(row.generatedTime) || null,
+  };
+}
+
+export function buildIndexSnapshotFromPayload(payload) {
+  let rows = [];
+  if (Array.isArray(payload)) {
+    rows = payload;
+  } else if (payload && Array.isArray(payload.data)) {
+    rows = payload.data;
+  } else if (payload && Array.isArray(payload.rows)) {
+    rows = payload.rows;
+  }
+
+  for (let i = 0; i < rows.length; i += 1) {
+    if (!indexRowMatches(rows[i])) continue;
+    return normalizeIndexRow(rows[i]);
+  }
+
+  return null;
+}
+
+export async function fetchNepseIndex(fetchImpl) {
+  const activeFetch = resolveFetch(fetchImpl);
+  if (!activeFetch) return null;
+
+  try {
+    const cacheBustedUrl = YONEPSE_INDICES_ENDPOINT + '?t=' + Date.now();
+    const rows = await fetchJson(activeFetch, cacheBustedUrl, { cache: 'no-store' });
+    return buildIndexSnapshotFromPayload(rows);
+  } catch (error) {
+    return null;
+  }
 }

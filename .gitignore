@@ -1,3 +1,6 @@
 .superpowers/
 .jetro/
 .DS_Store
+node_modules/
+gh.tar.gz
+.mcp.json

@@ -41,4 +41,21 @@ export const MOMENTUM = {
 
 export const TOP_N = 10;
 
-export const DATA_ENDPOINT = null;
+export const YONEPSE_BASE = 'https://raw.githubusercontent.com/Shubhamnpk/yonepse/main';
+export const YONEPSE_QUOTES_ENDPOINT = `${YONEPSE_BASE}/data/nepse_data.json`;
+export const YONEPSE_SECURITIES_ENDPOINT = `${YONEPSE_BASE}/data/other/securities.json`;
+export const YONEPSE_LTP_MANIFEST_ENDPOINT = `${YONEPSE_BASE}/data/ltp/manifest.json`;
+export const YONEPSE_LTP_MONTHLY_BASE = `${YONEPSE_BASE}/data/ltp/monthly`;
+export const YONEPSE_INDICES_ENDPOINT = `${YONEPSE_BASE}/data/market/indices.json`;
+
+export const DATA_ENDPOINT = YONEPSE_QUOTES_ENDPOINT;
+
+export const LIVE_DATA = {
+  minScrips: 25,
+  minHistoryRows: 30,
+  ltpMonthsToFetch: 3,
+  maxLtpMonths: 12,
+  retryAttempts: 2,
+  defaultSector: 'Other',
+  indexPollMs: 30000,
+};

@@ -1,0 +1,14 @@
+.c-footer {
+  border-top: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--bg-card) 88%, var(--bg-surface));
+}
+
+.c-footer__inner {
+  padding-top: 1.25rem;
+  padding-bottom: 2rem;
+}
+
+.c-footer__note {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}

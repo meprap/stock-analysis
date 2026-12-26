@@ -1,10 +1,7 @@
-// Top 10 momentum leaderboard rows, rendered into the Top 10 table body.
-
 import { SIGNALS } from '../config.js';
-import { formatNpr, formatPct, formatSurge } from '../utils/format.js';
+import { escapeHtml, formatNpr, formatPct, formatSurge } from '../utils/format.js';
 
 const ENTER_DURATION = 0.35;
-const ENTER_STAGGER = 0.05;
 const activeMatchers = new WeakMap();
 
 function signalClass(signal) {
@@ -16,13 +13,13 @@ function signalClass(signal) {
 function returnMarkup(returnPct) {
   const glyph = returnPct >= 0 ? '▲' : '▼';
   const color = returnPct >= 0 ? 'var(--signal-buy)' : 'var(--signal-sell)';
-  return '<span class="num" style="color:' + color + '">' + glyph + ' ' + formatPct(returnPct) + '</span>';
+  return '<span class="c-table__change" style="color:' + color + '">' + glyph + ' ' + formatPct(returnPct) + '</span>';
 }
 
 function rangeMarkup(scrip) {
   const position = Math.min(100, Math.max(0, scrip.metrics.rangePosition));
   return (
-    '<div class="w-100" style="min-width:110px">' +
+    '<div class="c-table__range">' +
       '<div class="c-range" role="img" aria-label="LTP ' +
         formatNpr(scrip.ltp) +
         ' between 30D low ' +
@@ -32,19 +29,32 @@ function rangeMarkup(scrip) {
       '">' +
         '<span class="c-range__marker" style="left:' + position + '%"></span>' +
       '</div>' +
-      '<div class="d-flex justify-content-between small num">' +
-        '<span>' + formatNpr(scrip.low30d) + '</span>' +
-        '<span>' + formatNpr(scrip.high30d) + '</span>' +
+      '<div class="c-range__labels">' +
+        '<span class="c-range__label">' + formatNpr(scrip.low30d) + '</span>' +
+        '<span class="c-range__label">' + formatNpr(scrip.high30d) + '</span>' +
       '</div>' +
     '</div>'
   );
 }
 
 function signalMarkup(scrip) {
-  const pulse = scrip.signal === SIGNALS.BUY
-    ? '<span class="c-pulse-dot" aria-hidden="true"></span> '
+  const dot = scrip.signal === SIGNALS.BUY
+    ? '<span class="c-dot" aria-hidden="true"></span>'
     : '';
-  return '<span class="' + signalClass(scrip.signal) + '">' + pulse + scrip.signal + '</span>';
+  return '<span class="c-badge ' + signalClass(scrip.signal) + '">' + dot + escapeHtml(scrip.signal) + '</span>';
+}
+
+export function top10Cells(scrip, rank) {
+  return [
+    '<td><span class="c-rank">#' + escapeHtml(rank) + '</span></td>',
+    '<td><span class="c-table__symbol">' + escapeHtml(scrip.symbol) + '</span></td>',
+    '<td>' + escapeHtml(scrip.sector) + '</td>',
+    '<td class="c-table__num">' + formatNpr(scrip.ltp) + '</td>',
+    '<td>' + returnMarkup(scrip.metrics.returnPct) + '</td>',
+    '<td>' + rangeMarkup(scrip) + '</td>',
+    '<td class="c-table__num">' + formatSurge(scrip.metrics.volumeSurge) + '</td>',
+    '<td>' + signalMarkup(scrip) + '</td>',
+  ];
 }
 
 function rowMarkup(scrip, rank, onSelect) {
@@ -53,16 +63,7 @@ function rowMarkup(scrip, rank, onSelect) {
   row.setAttribute('role', 'button');
   row.setAttribute('aria-label', scrip.symbol + ' — open detail');
 
-  row.innerHTML = [
-    '<td><span class="badge rounded-pill bg-secondary">#' + rank + '</span></td>',
-    '<td><span class="fw-semibold num">' + scrip.symbol + '</span></td>',
-    '<td>' + scrip.sector + '</td>',
-    '<td class="num">' + formatNpr(scrip.ltp) + '</td>',
-    '<td>' + returnMarkup(scrip.metrics.returnPct) + '</td>',
-    '<td>' + rangeMarkup(scrip) + '</td>',
-    '<td class="num">' + formatSurge(scrip.metrics.volumeSurge) + '</td>',
-    '<td>' + signalMarkup(scrip) + '</td>',
-  ].join('');
+  row.innerHTML = top10Cells(scrip, rank).join('');
 
   function open() {
     if (typeof onSelect === 'function') onSelect(scrip);
@@ -110,11 +111,13 @@ export function renderTop10(tbody, top10, onSelect) {
       if (rows.length === 0) return;
 
       gsap.set(rows, { opacity: 0, y: 10 });
-      gsap.to(rows, {
+
+      const timeline = gsap.timeline();
+      timeline.to(rows, {
         opacity: 1,
         y: 0,
         duration: ENTER_DURATION,
-        stagger: ENTER_STAGGER,
+        stagger: 0.025,
         ease: 'power2.out',
       });
     }

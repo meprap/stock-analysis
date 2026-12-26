@@ -115,6 +115,14 @@ export function rankTop10(annotated) {
   return [...annotated].sort((a, b) => b.momentumScore - a.momentumScore).slice(0, TOP_N);
 }
 
+// Copy sorted by 30D return asc (biggest losers first), truncated to TOP_N.
+// returnPct is derived from price 30 days ago, so this ranks the last 30 days.
+export function rankBottom10(annotated) {
+  return [...annotated]
+    .sort((a, b) => a.metrics.returnPct - b.metrics.returnPct)
+    .slice(0, TOP_N);
+}
+
 // Sector with the highest average 30D return.
 export function sectorLeader(annotated) {
   const bySector = new Map();
