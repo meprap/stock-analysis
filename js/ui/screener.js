@@ -14,6 +14,17 @@ const SORT_KEYS = {
   volumeSurge: function getVolumeSurge(row) {
     return row.metrics ? row.metrics.volumeSurge : 0;
   },
+  // Phase 1: 5-day metrics
+  returnPct5d: function getReturnPct5d(row) {
+    return row.metrics5d && row.metrics5d.returnPct5d !== undefined 
+      ? row.metrics5d.returnPct5d 
+      : 0;
+  },
+  volumeSurge5d: function getVolumeSurge5d(row) {
+    return row.metrics5d && row.metrics5d.volumeSurge5d !== undefined
+      ? row.metrics5d.volumeSurge5d
+      : 0;
+  },
 };
 
 function matchesQuery(row, query) {
@@ -102,6 +113,8 @@ export function screenerCells(scrip) {
     '<td class="c-table__num">' + scrip.rsi14.toFixed(2) + '</td>',
     '<td class="c-table__num">' + formatSurge(scrip.metrics.volumeSurge) + '</td>',
     '<td>' + signalMarkup(scrip) + '</td>',
+    // Phase 1: additional metrics in tooltip
+    '<td class="c-table__num-small">' + (scrip.metrics5d ? scrip.metrics5d.returnPct5d.toFixed(1) + '%' : '-') + '</td>',
   ];
 }
 
