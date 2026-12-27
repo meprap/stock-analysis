@@ -7260,10 +7260,13 @@ main {
   transition: color 160ms var(--ease-out-expo), border-color 160ms var(--ease-out-expo);
 }
 
-.c-nav__link:hover,
-.c-nav__link:focus-visible {
+.c-nav__link:hover {
   color: var(--accent);
   border-bottom-color: var(--accent);
+}
+
+.c-nav__link:focus-visible {
+  color: var(--accent);
   outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
   border-radius: 0.25rem;
