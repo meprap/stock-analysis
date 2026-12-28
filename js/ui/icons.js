@@ -72,6 +72,13 @@ const ICONS = {
       <path d="M6 6l12 12M18 6L6 18" fill="none"/>
     </svg>`,
 
+  // Achievement / top performer
+  trophy: `
+    <svg class="c-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M12 2l-1 15l10 3l-1 2H3l1-2l10-3zM9 12l2 2l4-4m-6 0l2-2l-2-2" fill="none"/>
+      <path d="M9 12l2 2l4-4M7 12l2-2l-2-2" fill="none"/>
+    </svg>`,
+
   // Document / source
   document: `
     <svg class="c-icon c-icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
