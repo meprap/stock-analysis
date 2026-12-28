@@ -93,14 +93,14 @@ async function waitFor(predicate, attempts) {
 await test('markup shows the formatted index value and change', function () {
   const html = liveIndexMarkup(SNAPSHOT);
   assert.ok(html.includes('2,595.51'));
-  assert.ok(html.includes('▲'));
+  assert.ok(html.includes('c-icon--rise'));
   assert.ok(html.includes('var(--market-rise)'));
   assert.ok(html.includes('Data as of 2026-12-09T11:03:00.483 NPT'));
 });
 
 await test('negative change renders the down glyph with the fall color', function () {
   const html = liveIndexMarkup({ ...SNAPSHOT, change: -2.57, perChange: -0.09 });
-  assert.ok(html.includes('▼'));
+  assert.ok(html.includes('c-icon--fall'));
   assert.ok(html.includes('var(--market-fall)'));
 });
 

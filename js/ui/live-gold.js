@@ -3,6 +3,7 @@ import {
   fetchInternationalGoldPrice,
 } from '../data/gold-data.js';
 import { escapeHtml, formatNpr, formatPct } from '../utils/format.js';
+import { iconHtml } from './icons.js';
 
 const POLL_INTERVAL_MS = 30000;
 const LABEL = 'Nepal Gold Price — 24K Fine Gold';
@@ -39,7 +40,10 @@ function refreshButtonMarkup(disabled) {
   return (
     '<button type="button" class="c-button c-button--ghost js-gold-refresh"' +
     (disabled ? ' disabled' : '') +
-    '>Refresh</button>'
+    '>' +
+    iconHtml('refresh') +
+    '<span>Refresh</span>' +
+    '</button>'
   );
 }
 
@@ -76,7 +80,9 @@ function changeMarkup(data) {
   }
 
   const up = change > 0;
-  const glyph = up ? '▲' : '▼';
+  const arrow = up
+    ? iconHtml('arrow-up', 'c-icon--rise')
+    : iconHtml('arrow-down', 'c-icon--fall');
   const color = up ? 'var(--market-rise)' : 'var(--market-fall)';
   const changeFormatted = formatNpr(changeAbs, 0);
   const pctFormatted = (changePct >= 0 ? '+' : '-') + Math.abs(changePct).toFixed(2) + '%';
@@ -84,7 +90,8 @@ function changeMarkup(data) {
   return (
     '<p class="c-gold__change">' +
     '<span class="c-gold__delta" style="color:' + color + '">' +
-    glyph + ' ' + changeFormatted + ' (' + pctFormatted + ') vs previous rate' +
+    arrow +
+    ' ' + changeFormatted + ' (' + pctFormatted + ') vs previous rate' +
     '</span>' +
     '</p>'
   );
@@ -105,13 +112,15 @@ function internationalChangeMarkup(data, previousPrice) {
 
   const perChange = ((data.price - previousPrice) / previousPrice) * 100;
   const up = perChange >= 0;
-  const glyph = perChange !== 0 ? (up ? '▲' : '▼') : '—';
+  const arrow = perChange !== 0
+    ? (up ? iconHtml('arrow-up', 'c-icon--rise') : iconHtml('arrow-down', 'c-icon--fall'))
+    : iconHtml('arrow-up', 'c-icon--muted');
   const color = perChange !== 0 ? (up ? 'var(--market-rise)' : 'var(--market-fall)') : 'var(--text-muted)';
 
   return (
     '<p class="c-gold__change">' +
     '<span class="c-gold__delta" style="color:' + color + '">' +
-    glyph + ' ' + formatPct(perChange) +
+    arrow + ' ' + formatPct(perChange) +
     '</span>' +
     '</p>'
   );
@@ -156,14 +165,14 @@ function internationalMarkup(data, previousPrice) {
   return (
     '<div class="c-gold__international">' +
       '<p class="c-gold__label">' +
-        '<span class="c-dot" aria-hidden="true"></span>' +
+        iconHtml('currency', 'c-icon--accent') +
         'International Gold Price' +
         (data.indicative === true ? ' <span class="c-gold__status">indicative</span>' : '') +
       '</p>' +
       '<p class="c-gold__international-value">' + formatUsd(data.price) + ' / oz</p>' +
       internationalChangeMarkup(data, previousPrice) +
       tomorrowProbabilityMarkup(data, previousPrice) +
-      '<p class="c-gold__meta">' + escapeHtml(updated) + '</p>' +
+      '<p class="c-gold__meta">' + iconHtml('clock', 'c-icon--muted c-icon--sm') + ' ' + escapeHtml(updated) + '</p>' +
     '</div>'
   );
 }
@@ -192,7 +201,7 @@ function goldMarkup(data, options) {
       '<div class="c-gold__head d-flex justify-content-between align-items-start gap-3">' +
         '<div class="c-gold__headline">' +
           '<p class="c-gold__label">' +
-            '<span class="c-dot" aria-hidden="true"></span>' +
+            iconHtml('currency', 'c-icon--accent') +
             escapeHtml(LABEL) +
             statusMarkup(state) +
           '</p>' +
@@ -203,7 +212,7 @@ function goldMarkup(data, options) {
         refreshButtonMarkup(state.refreshing) +
       '</div>' +
       internationalMarkup(state.international, state.previousInternationalPrice) +
-      '<p class="c-gold__meta">' + escapeHtml(updated) + ' · Source: ' + escapeHtml(data.source) + '</p>' +
+      '<p class="c-gold__meta">' + iconHtml('clock', 'c-icon--muted c-icon--sm') + ' ' + escapeHtml(updated) + ' · Source: ' + escapeHtml(data.source) + '</p>' +
     '</div>'
   );
 }

@@ -1,6 +1,7 @@
 import { LIVE_DATA } from '../config.js';
 import { fetchNepseIndex } from '../data/nepse-data.js';
 import { escapeHtml, formatPct } from '../utils/format.js';
+import { iconHtml } from './icons.js';
 
 const POLL_INTERVAL_MS = LIVE_DATA.indexPollMs;
 const INDEX_LABEL = 'NEPSE Index';
@@ -16,7 +17,10 @@ function refreshButtonMarkup(disabled) {
   return (
     '<button type="button" class="c-button c-button--ghost js-live-index-refresh"' +
     (disabled ? ' disabled' : '') +
-    '>Refresh</button>'
+    '>' +
+    iconHtml('refresh') +
+    '<span>Refresh</span>' +
+    '</button>'
   );
 }
 
@@ -33,13 +37,16 @@ function changeMarkup(snapshot) {
   }
 
   const up = snapshot.change >= 0;
-  const glyph = up ? '▲' : '▼';
+  const arrow = up
+    ? iconHtml('arrow-up', 'c-icon--rise')
+    : iconHtml('arrow-down', 'c-icon--fall');
   const color = up ? 'var(--market-rise)' : 'var(--signal-sell)';
 
   return (
     '<p class="c-live-index__change">' +
       '<span class="c-live-index__delta" style="color:' + color + '">' +
-        glyph + ' ' + formatIndexValue(Math.abs(snapshot.change)) +
+        arrow +
+        ' ' + formatIndexValue(Math.abs(snapshot.change)) +
         ' <span class="c-live-index__pct">' + formatPct(snapshot.perChange) + '</span>' +
       '</span>' +
     '</p>'
@@ -107,7 +114,7 @@ export function liveIndexMarkup(snapshot, options) {
       '<div class="c-live-index__head d-flex justify-content-between align-items-start gap-3">' +
         '<div class="c-live-index__headline">' +
           '<p class="c-live-index__label">' +
-            '<span class="c-dot" aria-hidden="true"></span>' +
+            iconHtml('chart', 'c-icon--accent') +
             escapeHtml(INDEX_LABEL) +
             statusMarkup(state) +
           '</p>' +

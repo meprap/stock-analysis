@@ -84,8 +84,8 @@ const SCRIP = {
   const html = detailBreakdownMarkup(SCRIP);
   assert.ok(html.includes('c-dialog__reason--pass'), 'pass reason class');
   assert.ok(html.includes('c-dialog__reason--fail'), 'fail reason class');
-  assert.ok(html.includes('\u2713'), 'pass glyph');
-  assert.ok(html.includes('\u2717'), 'fail glyph');
+  assert.ok(html.includes('c-icon--buy'), 'pass icon');
+  assert.ok(html.includes('c-icon--sell'), 'fail icon');
   assert.ok(html.includes('LTP 550 vs SMA20 530'), 'pass detail rendered');
   assert.ok(html.includes('RSI 61.23 vs band 45-68'), 'fail detail rendered');
   assert.ok(html.includes('c-badge'), 'signal badge rendered');

@@ -3,6 +3,7 @@
 
 import { SIGNALS } from '../config.js';
 import { escapeHtml, formatNpr, formatSurge, formatVolume } from '../utils/format.js';
+import { iconHtml } from './icons.js';
 import { initCalculator } from './calculator.js';
 
 export const PRICE_COLORS = { light: '#2563eb', dark: '#58a6ff' };
@@ -61,7 +62,9 @@ export function detailBreakdownMarkup(scrip) {
     const pass = Boolean(reason.pass);
     return (
       '<li class="c-dialog__reason c-dialog__reason--' + (pass ? 'pass' : 'fail') + '">' +
-        '<span class="c-dialog__reason-icon" aria-hidden="true">' + (pass ? '\u2713' : '\u2717') + '</span>' +
+        '<span class="c-dialog__reason-icon" aria-hidden="true">' +
+          (pass ? iconHtml('check', 'c-icon--buy') : iconHtml('close', 'c-icon--sell')) +
+        '</span>' +
         '<span class="c-dialog__reason-label">' + escapeHtml(reason.metric) + '</span>' +
         '<span class="c-dialog__reason-detail">' + escapeHtml(reason.detail) + '</span>' +
       '</li>'

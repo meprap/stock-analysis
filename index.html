@@ -30,9 +30,17 @@
 
     <header class="c-masthead">
       <div class="c-masthead__inner container-fluid row g-5">
-        <div class="c-masthead__brand col">
-          <p class="c-masthead__eyebrow">NEPSE market intelligence</p>
-          <h1 class="c-masthead__title h3">NEPSE 30-Day Signal &amp; Top 10 Screener</h1>
+        <div class="c-masthead__brand d-flex align-items-center gap-2 col">
+          <span class="c-masthead__mark" aria-hidden="true">
+            <svg class="c-icon c-icon--lg c-icon--accent" viewBox="0 0 24 24" focusable="false">
+              <circle cx="12" cy="12" r="9" fill="none"/>
+              <polyline points="6 18 9 13 12 16 15 11 18 8" fill="none"/>
+            </svg>
+          </span>
+          <div>
+            <p class="c-masthead__eyebrow">NEPSE market intelligence</p>
+            <h1 class="c-masthead__title h3">NEPSE 30-Day Signal &amp; Top 10 Screener</h1>
+          </div>
         </div>
         <div class="c-masthead__meta col-auto">
           <p id="last-updated" class="c-masthead__updated"></p>
@@ -147,6 +155,12 @@
         <div class="c-toolbar row g-3 align-items-end mb-3">
           <div class="c-field col-12 col-lg">
             <label for="screener-search" class="c-field__label">Search</label>
+            <span class="c-field__search-icon" aria-hidden="true">
+              <svg class="c-icon c-icon--sm c-icon--muted" viewBox="0 0 24 24" focusable="false">
+                <circle cx="11" cy="11" r="8" fill="none"/>
+                <path d="M21 21l-4.3-4.3" fill="none"/>
+              </svg>
+            </span>
             <input
               id="screener-search"
               class="c-field__input w-100"
@@ -184,19 +198,41 @@
                 <th scope="col">Symbol</th>
                 <th scope="col">Sector</th>
                 <th scope="col" data-sort="ltp" aria-sort="none">
-                  <button type="button" class="c-table__sort" style="font: inherit" data-sort="ltp">LTP</button>
+                  <button type="button" class="c-table__sort" style="font: inherit" data-sort="ltp">LTP
+                    <span class="c-table__sort-icon" aria-hidden="true">
+                      <svg class="c-icon c-icon--sm c-icon--muted" viewBox="0 0 24 24" focusable="false">
+                        <path d="M12 4v16M7 10l5-5 5 5M7 14l5 5 5-5" fill="none"/>
+                      </svg>
+                    </span>
+                  </button>
                 </th>
                 <th scope="col" data-sort="returnPct" aria-sort="none">
                   <button type="button" class="c-table__sort" style="font: inherit" data-sort="returnPct">
                     30D Return
+                    <span class="c-table__sort-icon" aria-hidden="true">
+                      <svg class="c-icon c-icon--sm c-icon--muted" viewBox="0 0 24 24" focusable="false">
+                        <path d="M12 4v16M7 10l5-5 5 5M7 14l5 5 5-5" fill="none"/>
+                      </svg>
+                    </span>
                   </button>
                 </th>
                 <th scope="col" data-sort="rsi14" aria-sort="none">
-                  <button type="button" class="c-table__sort" style="font: inherit" data-sort="rsi14">RSI (14)</button>
+                  <button type="button" class="c-table__sort" style="font: inherit" data-sort="rsi14">RSI (14)
+                    <span class="c-table__sort-icon" aria-hidden="true">
+                      <svg class="c-icon c-icon--sm c-icon--muted" viewBox="0 0 24 24" focusable="false">
+                        <path d="M12 4v16M7 10l5-5 5 5M7 14l5 5 5-5" fill="none"/>
+                      </svg>
+                    </span>
+                  </button>
                 </th>
                 <th scope="col" data-sort="volumeSurge" aria-sort="none">
                   <button type="button" class="c-table__sort" style="font: inherit" data-sort="volumeSurge">
                     Vol Surge
+                    <span class="c-table__sort-icon" aria-hidden="true">
+                      <svg class="c-icon c-icon--sm c-icon--muted" viewBox="0 0 24 24" focusable="false">
+                        <path d="M12 4v16M7 10l5-5 5 5M7 14l5 5 5-5" fill="none"/>
+                      </svg>
+                    </span>
                   </button>
                 </th>
                 <th scope="col">5D Return</th>

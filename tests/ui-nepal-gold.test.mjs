@@ -95,7 +95,7 @@ await test('renders the exact official Nepal gold values, international price, p
   assert.ok(html.includes('24K Fine Gold'));
   assert.ok(html.includes('Rs. 2,48,400 / tola'));
   assert.ok(html.includes('Rs. 2,12,965 / 10g'));
-  assert.ok(html.includes('▲'));
+  assert.ok(html.includes('c-icon--rise'));
   assert.ok(html.includes('Rs. 300'));
   assert.ok(html.includes('+0.12%'));
   assert.ok(html.includes('vs previous rate'));
@@ -124,7 +124,7 @@ await test('negative international trend predicts down with fall color', functio
     international: { ...INTERNATIONAL, price: 3500 },
     previousInternationalPrice: 3600,
   });
-  assert.ok(container.innerHTML.includes('▼'));
+  assert.ok(container.innerHTML.includes('c-icon--fall'));
   assert.ok(container.innerHTML.includes('var(--market-fall)'));
   assert.ok(container.innerHTML.includes('Fall probability'));
   assert.ok(container.innerHTML.includes('43% up / 57% down'));
@@ -137,7 +137,7 @@ await test('negative official change renders the down glyph and fall color', fun
     perTola: 248100,
     previousPerTola: 248400,
   });
-  assert.ok(container.innerHTML.includes('▼'));
+  assert.ok(container.innerHTML.includes('c-icon--fall'));
   assert.ok(container.innerHTML.includes('var(--market-fall)'));
 });
 

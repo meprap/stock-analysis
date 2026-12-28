@@ -7902,6 +7902,76 @@ th[aria-sort=descending] .c-table__sort {
   background: var(--signal-buy);
 }
 
+.c-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.c-icon--sm {
+  width: 0.875em;
+  height: 0.875em;
+}
+
+.c-icon--lg {
+  width: 1.25em;
+  height: 1.25em;
+}
+
+.c-icon--accent {
+  color: var(--accent);
+}
+
+.c-icon--buy {
+  color: var(--signal-buy);
+}
+
+.c-icon--sell {
+  color: var(--signal-sell);
+}
+
+.c-icon--hold {
+  color: var(--signal-hold);
+}
+
+.c-icon--rise {
+  color: var(--market-rise);
+}
+
+.c-icon--fall {
+  color: var(--market-fall);
+}
+
+.c-icon--muted {
+  color: var(--text-muted);
+}
+
+.c-icon[aria-hidden=true] {
+  pointer-events: none;
+}
+
+.c-field__search-icon {
+  margin-bottom: 0.15rem;
+  display: inline-block;
+}
+
+.c-table__sort-icon {
+  margin-left: 0.25rem;
+  display: inline-block;
+  opacity: 0.7;
+}
+
+.c-table__sort:hover .c-table__sort-icon {
+  opacity: 1;
+}
+
 .c-kpi-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

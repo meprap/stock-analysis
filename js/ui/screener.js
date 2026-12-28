@@ -1,5 +1,6 @@
 import { SECTORS, SIGNALS } from '../config.js';
 import { escapeHtml, formatNpr, formatPct, formatSurge } from '../utils/format.js';
+import { iconHtml } from './icons.js';
 
 const SORT_KEYS = {
   returnPct: function getReturnPct(row) {
@@ -125,9 +126,12 @@ function signalClass(signal) {
 }
 
 function returnMarkup(returnPct) {
-  const glyph = returnPct >= 0 ? '▲' : '▼';
-  const color = returnPct >= 0 ? 'var(--signal-buy)' : 'var(--signal-sell)';
-  return '<span class="c-table__change" style="color:' + color + '">' + glyph + ' ' + formatPct(returnPct) + '</span>';
+  const up = returnPct >= 0;
+  const arrow = up
+    ? iconHtml('arrow-up', 'c-icon--rise')
+    : iconHtml('arrow-down', 'c-icon--fall');
+  const color = up ? 'var(--signal-buy)' : 'var(--signal-sell)';
+  return '<span class="c-table__change" style="color:' + color + '">' + arrow + ' ' + formatPct(returnPct) + '</span>';
 }
 
 function signalMarkup(scrip) {

@@ -1,4 +1,5 @@
 import { escapeHtml } from '../utils/format.js';
+import { iconHtml } from './icons.js';
 
 const DISCLAIMER = 'This is only an estimate based on recent market activity\u2014not financial advice.';
 const EMPTY_PREDICTION = {
@@ -18,6 +19,8 @@ function directionInfo(bias) {
       direction: 'up',
       text: 'Market likely goes UP tomorrow',
       className: 'market-direction--up',
+      icon: 'arrow-up',
+      iconMod: 'c-icon--rise',
     };
   }
 
@@ -26,6 +29,8 @@ function directionInfo(bias) {
       direction: 'down',
       text: 'Market likely goes DOWN tomorrow',
       className: 'market-direction--down',
+      icon: 'arrow-down',
+      iconMod: 'c-icon--fall',
     };
   }
 
@@ -34,6 +39,8 @@ function directionInfo(bias) {
       direction: 'flat',
       text: 'Market may stay FLAT tomorrow',
       className: 'market-direction--flat',
+      icon: 'arrow-up',
+      iconMod: 'c-icon--muted',
     };
   }
 
@@ -41,6 +48,8 @@ function directionInfo(bias) {
     direction: 'unknown',
     text: 'Not enough data to tell yet',
     className: 'market-direction--unknown',
+    icon: 'arrow-up',
+    iconMod: 'c-icon--muted',
   };
 }
 
@@ -49,6 +58,7 @@ function directionMarkup(bias) {
 
   return (
     '<div class="market-direction ' + info.className + ' js-market-direction d-flex align-items-center justify-content-between gap-3" data-direction="' + escapeHtml(info.direction) + '">' +
+      iconHtml(info.icon, info.iconMod) +
       '<span class="market-direction__text">' + escapeHtml(info.text) + '</span>' +
     '</div>'
   );
