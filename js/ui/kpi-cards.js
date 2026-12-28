@@ -3,7 +3,6 @@
 import { SIGNALS } from '../config.js';
 import { sectorLeader } from '../core/analysis.js';
 import { formatPct } from '../utils/format.js';
-import { iconHtml } from './icons.js';
 
 const COUNT_DURATION = 0.5;
 const ENTER_DURATION = 0.25;
@@ -63,16 +62,12 @@ function formatInteger(value) {
   return String(Math.round(value));
 }
 
-function renderCard(label, id, initialValue, valueStyle, iconName) {
+function renderCard(label, id, initialValue, valueStyle, variant) {
   const style = valueStyle ? ' style="color: ' + valueStyle + '"' : '';
-  const icon = iconName ? iconHtml(iconName, 'c-kpi__icon') : '';
 
   return (
-    '<article class="c-card c-kpi col d-grid align-content-start gap-2 p-3">' +
-      '<p class="c-kpi__label">' +
-        icon +
-        label +
-      '</p>' +
+    '<article class="c-card c-kpi c-kpi--' + variant + ' col d-grid align-content-start gap-2 p-3">' +
+      '<p class="c-kpi__label">' + label + '</p>' +
       '<p class="c-kpi__value"' + style + ' id="' + id + '">' + initialValue + '</p>' +
     '</article>'
   );
@@ -80,11 +75,8 @@ function renderCard(label, id, initialValue, valueStyle, iconName) {
 
 function renderTopSectorCard() {
   return (
-    '<article class="c-card c-kpi col d-grid align-content-start gap-2 p-3">' +
-      '<p class="c-kpi__label">' +
-        iconHtml('trophy', 'c-kpi__icon') +
-        'Top Performing Sector' +
-      '</p>' +
+    '<article class="c-card c-kpi c-kpi--sector col d-grid align-content-start gap-2 p-3">' +
+      '<p class="c-kpi__label">Top Performing Sector</p>' +
       '<p class="c-kpi__value">' +
         '<span id="kpi-top-sector">\u2014</span> ' +
         '<span class="c-kpi__metric" id="kpi-top-return">+0.00%</span>' +
@@ -108,9 +100,9 @@ export function renderKpis(container, annotated) {
   }
 
   container.innerHTML = [
-    renderCard('Total Analyzed', 'kpi-total', '0', null, 'chart'),
-    renderCard('Green Signals', 'kpi-green', '0', 'var(--signal-buy)', 'check'),
-    renderCard('Red Signals', 'kpi-red', '0', 'var(--signal-sell)', 'close'),
+    renderCard('Total Analyzed', 'kpi-total', '0', null, 'total'),
+    renderCard('Green Signals', 'kpi-green', '0', 'var(--signal-buy)', 'green'),
+    renderCard('Red Signals', 'kpi-red', '0', 'var(--signal-sell)', 'red'),
     renderTopSectorCard(),
   ].join('');
 

@@ -169,7 +169,9 @@ await test('index.html uses no Bootstrap component classes', function () {
 });
 
 await test('KPI card root is an article with utility layout', function () {
-  assert.ok(kpiSource.includes('<article class="c-card c-kpi col d-grid align-content-start gap-2 p-3">'), 'kpi root classes');
+  assert.ok(kpiSource.includes('c-kpi--'), 'kpi variant classes are applied');
+  assert.ok(kpiSource.includes('<article class="c-card c-kpi'), 'kpi article root');
+  assert.ok(kpiSource.includes('col d-grid align-content-start gap-2 p-3'), 'kpi utility classes');
   assert.ok(kpiSource.includes('</article>'), 'article closed');
 });
 
