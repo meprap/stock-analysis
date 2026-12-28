@@ -48,6 +48,10 @@ export const YONEPSE_LTP_MANIFEST_ENDPOINT = `${YONEPSE_BASE}/data/ltp/manifest.
 export const YONEPSE_LTP_MONTHLY_BASE = `${YONEPSE_BASE}/data/ltp/monthly`;
 export const YONEPSE_INDICES_ENDPOINT = `${YONEPSE_BASE}/data/market/indices.json`;
 
+// Cloudflare Worker proxy for the live NEPSE index feed. When empty, the app
+// falls back to the hourly yonepse snapshot in YONEPSE_INDICES_ENDPOINT.
+export const NEPSE_INDEX_PROXY_URL = 'https://nepse-live-index.uttermost-scourge.workers.dev/';
+
 export const DATA_ENDPOINT = YONEPSE_QUOTES_ENDPOINT;
 
 export const LIVE_DATA = {

@@ -6,6 +6,7 @@ import {
   YONEPSE_LTP_MANIFEST_ENDPOINT,
   YONEPSE_LTP_MONTHLY_BASE,
   YONEPSE_INDICES_ENDPOINT,
+  NEPSE_INDEX_PROXY_URL,
 } from '../config.js';
 
 const HISTORY_DAYS = 30;
@@ -563,15 +564,31 @@ export function buildIndexSnapshotFromPayload(payload) {
   return null;
 }
 
-export async function fetchNepseIndex(fetchImpl) {
+function withCacheBuster(url) {
+  return url + (url.indexOf('?') === -1 ? '?' : '&') + 't=' + Date.now();
+}
+
+export async function fetchNepseIndex(fetchImpl, options) {
   const activeFetch = resolveFetch(fetchImpl);
   if (!activeFetch) return null;
 
-  try {
-    const cacheBustedUrl = YONEPSE_INDICES_ENDPOINT + '?t=' + Date.now();
-    const rows = await fetchJson(activeFetch, cacheBustedUrl, { cache: 'no-store' });
-    return buildIndexSnapshotFromPayload(rows);
-  } catch (error) {
-    return null;
+  const configuredProxy = options && typeof options.proxyUrl === 'string'
+    ? options.proxyUrl
+    : NEPSE_INDEX_PROXY_URL;
+  const sources = [];
+  if (configuredProxy) sources.push(configuredProxy);
+  sources.push(YONEPSE_INDICES_ENDPOINT);
+
+  for (let i = 0; i < sources.length; i += 1) {
+    try {
+      const cacheBustedUrl = withCacheBuster(sources[i]);
+      const rows = await fetchJson(activeFetch, cacheBustedUrl, { cache: 'no-store' });
+      const snapshot = buildIndexSnapshotFromPayload(rows);
+      if (snapshot) return snapshot;
+    } catch (error) {
+      // Try the next source; the UI handles null after all sources fail.
+    }
   }
+
+  return null;
 }

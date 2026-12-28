@@ -122,7 +122,7 @@ await test('fetchNepseIndex cache-busts the request and bypasses the HTTP cache'
     return { ok: true, status: 200, json: async () => [NEPSE_ROW] };
   };
 
-  const snapshot = await fetchNepseIndex(captureFetch);
+  const snapshot = await fetchNepseIndex(captureFetch, { proxyUrl: '' });
 
   assert.equal(snapshot.value, 2595.51);
   assert.equal(calls.length, 1);
@@ -138,10 +138,75 @@ await test('fetchNepseIndex uses a distinct URL on each refresh', async function
     return { ok: true, status: 200, json: async () => [NEPSE_ROW] };
   };
 
-  await fetchNepseIndex(captureFetch);
+  await fetchNepseIndex(captureFetch, { proxyUrl: '' });
   await new Promise((resolve) => setTimeout(resolve, 5));
-  await fetchNepseIndex(captureFetch);
+  await fetchNepseIndex(captureFetch, { proxyUrl: '' });
 
   assert.equal(urls.length, 2);
   assert.notEqual(urls[0], urls[1]);
+});
+
+await test('fetchNepseIndex prefers the configured live proxy', async function () {
+  const calls = [];
+  const captureFetch = async function (url) {
+    calls.push(url);
+    return { ok: true, status: 200, json: async () => [NEPSE_ROW] };
+  };
+
+  const snapshot = await fetchNepseIndex(captureFetch, {
+    proxyUrl: 'https://nepse-live.example.workers.dev/',
+  });
+
+  assert.equal(snapshot.value, 2595.51);
+  assert.equal(calls.length, 1);
+  assert.ok(calls[0].startsWith('https://nepse-live.example.workers.dev/?t='));
+});
+
+await test('fetchNepseIndex falls back to the static source when the proxy fails', async function () {
+  const calls = [];
+  const captureFetch = async function (url) {
+    calls.push(url);
+    if (url.startsWith('https://nepse-live.example.workers.dev/')) {
+      return { ok: false, status: 502, json: async () => null };
+    }
+    return { ok: true, status: 200, json: async () => [NEPSE_ROW] };
+  };
+
+  const snapshot = await fetchNepseIndex(captureFetch, {
+    proxyUrl: 'https://nepse-live.example.workers.dev/',
+  });
+
+  assert.equal(snapshot.value, 2595.51);
+  assert.ok(calls[0].startsWith('https://nepse-live.example.workers.dev/'));
+  assert.ok(calls.some((url) => url.startsWith(YONEPSE_INDICES_ENDPOINT + '?')));
+});
+
+await test('fetchNepseIndex falls back when the proxy returns no NEPSE Index row', async function () {
+  const calls = [];
+  const captureFetch = async function (url) {
+    calls.push(url);
+    if (url.startsWith('https://nepse-live.example.workers.dev/')) {
+      return { ok: true, status: 200, json: async () => [OTHER_ROW] };
+    }
+    return { ok: true, status: 200, json: async () => [NEPSE_ROW] };
+  };
+
+  const snapshot = await fetchNepseIndex(captureFetch, {
+    proxyUrl: 'https://nepse-live.example.workers.dev/',
+  });
+
+  assert.equal(snapshot.value, 2595.51);
+  assert.equal(calls.length, 2);
+});
+
+await test('fetchNepseIndex returns null when both proxy and static source fail', async function () {
+  const captureFetch = async function () {
+    throw new Error('offline');
+  };
+
+  const snapshot = await fetchNepseIndex(captureFetch, {
+    proxyUrl: 'https://nepse-live.example.workers.dev/',
+  });
+
+  assert.equal(snapshot, null);
 });
