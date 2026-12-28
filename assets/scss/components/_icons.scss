@@ -72,40 +72,20 @@
   opacity: 1;
 }
 
-// KPI card background icons — large, bottom-right aligned, subtle.
+// KPI card background icons — inline SVG positioned bottom-right, large and subtle.
 .c-kpi {
   position: relative;
+}
 
-  &::before {
-    content: '';
-    position: absolute;
-    bottom: 1.25rem;
-    right: 1.25rem;
-    width: 4rem;
-    height: 4rem;
-    opacity: 0.06;
-    pointer-events: none;
-    z-index: 0;
-    background-repeat: no-repeat;
-    background-position: bottom right;
-    background-size: contain;
-  }
-
-  &.c-kpi--total::before {
-    background-image: url("data:image/svg+xml,%3Csvg%20viewBox='0%200%2024%2024'%20xmlns='http://www.w3.org/2000/svg'%3E%3Cpolyline%20points='3%2012%206%209%209%2014%2012%208%2015%2013%2018%2011%2021%2016'%20fill='none'%20stroke='currentColor'%20stroke-width='1.6'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E");
-  }
-
-  &.c-kpi--green::before {
-    background-image: url("data:image/svg+xml,%3Csvg%20viewBox='0%200%2024%2024'%20xmlns='http://www.w3.org/2000/svg'%3E%3Cpolyline%20points='20%206%209%2017%204%2012'%20fill='none'%20stroke='currentColor'%20stroke-width='1.6'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E");
-  }
-
-  &.c-kpi--red::before {
-    background-image: url("data:image/svg+xml,%3Csvg%20viewBox='0%200%2024%2024'%20xmlns='http://www.w3.org/2000/svg'%3E%3Cpath%20d='M6%206l12%2012M18%206L6%2018'%20fill='none'%20stroke='currentColor'%20stroke-width='1.6'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E");
-  }
-
-  &.c-kpi--sector::before {
-    background-image: url("data:image/svg+xml,%3Csvg%20viewBox='0%200%2024%2024'%20xmlns='http://www.w3.org/2000/svg'%3E%3Cpath%20d='M12%202l-1%2015l10%203l-1%202H3l1-2l10-3zM9%2012l2%202l4-4m-6%200l2-2l-2-2'%20fill='none'%20stroke='currentColor'%20stroke-width='1.6'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E");
-  }
+.c-kpi__bg-icon {
+  position: absolute;
+  bottom: 1rem;
+  right: 1rem;
+  width: 3.5rem;
+  height: 3.5rem;
+  opacity: 0.12;
+  pointer-events: none;
+  z-index: 0;
 }
 
 .c-kpi__icon {
