@@ -39,11 +39,11 @@ const ICONS = {
   // Directional trend (replaces ▲ / ▼ glyphs)
   "arrow-up": `
     <svg class="c-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d="M12 4v16M12 20l4-4M12 20l-4-4" fill="none"/>
+      <path d="M12 20v-16M12 4l4 4M12 4l-4 4" fill="none"/>
     </svg>`,
   "arrow-down": `
     <svg class="c-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d="M12 20v-16M12 4l4 4M12 4l-4 4" fill="none"/>
+      <path d="M12 4v16M12 20l4-4M12 20l-4-4" fill="none"/>
     </svg>`,
 
   // Actions
