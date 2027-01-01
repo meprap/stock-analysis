@@ -204,3 +204,6 @@ export function initNews() {
 
   fetchNews();
 }
+
+// Auto-initialize when the module loads.
+initNews();
