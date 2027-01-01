@@ -128,3 +128,6 @@ export function initNewsDetail() {
 
   renderArticle(article, store);
 }
+
+// Auto-initialize when the module loads.
+initNewsDetail();
