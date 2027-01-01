@@ -126,9 +126,9 @@
       </div>
     </footer>
 
-    <script type="module" src="js/ui/news-detail.js"></script>
+    <script type="module" src="js/ui/news-detail.js?v=" + Date.now()></script>
     <script type="module">
-      import { initNewsDetail } from './js/ui/news-detail.js';
+      import { initNewsDetail } from './js/ui/news-detail.js?v=' + Date.now();
       initNewsDetail();
     </script>
   </body>
