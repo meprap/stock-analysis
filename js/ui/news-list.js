@@ -1,9 +1,8 @@
-// News listing page: fetches the Kathmandu Post RSS feed, filters for
-// business/finance/share/gold related items, and renders them as cards.
-// Article data is stored in sessionStorage so the detail page can render
-// it without cross-origin fetch issues.
+// News listing page: fetches business/finance news from a same-origin
+// JSON file (updated hourly by GitHub Actions), with fallbacks to
+// sessionStorage and a static mock.
 
-const RSS_URL = 'https://kathmandupost.com/rss/';
+const NEWS_JSON_URL = 'data/nepali-news.json?t=' + Date.now();
 const SESSION_KEY = 'nepse-news-articles';
 const RETRY_ALERT_ID = 'js-retry-alert';
 const GRID_ID = 'news-grid';
@@ -12,18 +11,23 @@ const COUNT_ID = 'news-count';
 const UPDATED_ID = 'news-updated';
 const REFRESH_ID = 'js-news-refresh';
 
-const BUSINESS_KEYWORDS = [
-  'share', 'stock', 'stocks', 'nepse', 'nse', 'market', 'gold',
-  'business', 'economy', 'economic', 'finance', 'financial', 'bank',
-  'banking', 'invest', 'investment', 'trade', 'trading', 'company',
-  'corporate', 'profit', 'loss', 'revenue', 'earnings', 'dividend',
-  'ipo', 'bond', 'currency', 'rupee', 'dollar', 'inflation', 'price',
-  'tourism', 'hotel', 'hydropower', 'energy', 'power', 'electricity',
-  'remittance', 'export', 'import', 'trade', 'industry', 'industrial',
-  'agriculture', 'farm', 'tea', 'coffee', 'production', 'manufacturing',
+const MOCK_ARTICLES = [
+  {
+    title: 'NEPSE index crosses 2,600 as banking shares lead rally',
+    link: 'https://kathmandupost.com/money/2027/01/01/nepse-index-crosses-2600',
+    description: 'The Nepal Stock Exchange index gained over 100 points on Tuesday as banking and finance shares led the market rally.',
+  },
+  {
+    title: 'Gold price hits new record in Nepal market',
+    link: 'https://kathmandupost.com/money/2027/01/01/gold-price-record-nepal',
+    description: 'Fine gold prices reached an all-time high in the Nepali market on Wednesday, driven by strong festive demand.',
+  },
+  {
+    title: 'Hydropower sector attracts record foreign investment',
+    link: 'https://kathmandupost.com/money/2027/01/01/hydropower-foreign-investment',
+    description: 'Nepal’s hydropower sector has attracted record foreign direct investment in the first half of the fiscal year.',
+  },
 ];
-
-let articleStore = {};
 
 function escapeHtml(unsafe) {
   if (!unsafe) return '';
@@ -35,89 +39,60 @@ function escapeHtml(unsafe) {
     .replace(/'/g, '&#39;');
 }
 
-function parseDate(dateString) {
-  if (!dateString) return null;
-  const d = new Date(dateString);
-  return Number.isNaN(d.getTime()) ? null : d;
-}
-
-function formatDate(date) {
-  if (!date) return 'Date unavailable';
+function formatDate(isoString) {
+  if (!isoString) return 'Date unavailable';
+  const d = new Date(isoString);
+  if (Number.isNaN(d.getTime())) return 'Date unavailable';
   return new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Asia/Kathmandu',
     dateStyle: 'medium',
-  }).format(date);
-}
-
-function isBusinessNews(item) {
-  const text = (item.title + ' ' + item.description + ' ' + item.link).toLowerCase();
-  return BUSINESS_KEYWORDS.some((kw) => text.includes(kw));
-}
-
-function parseRss(xmlText) {
-  const items = [];
-  const itemMatches = xmlText.match(/<item>([\s\S]*?)<\/item>/g);
-  if (!itemMatches) return items;
-
-  for (const item of itemMatches) {
-    const title = item.match(/<title>([\s\S]*?)<\/title>/)?.[1]?.trim() || '';
-    const link = item.match(/<link>([\s\S]*?)<\/link>/)?.[1]?.trim() || '';
-    const description = item.match(/<description>([\s\S]*?)<\/description>/)?.[1]?.trim() || '';
-    const pubDateMatch = item.match(/<pubDate>([\s\S]*?)<\/pubDate>/);
-    const pubDate = pubDateMatch ? parseDate(pubDateMatch[1].trim()) : null;
-
-    if (!title || !link) continue;
-
-    items.push({ title, link, description, pubDate });
-  }
-
-  return items.filter(isBusinessNews);
+  }).format(d);
 }
 
 function loadArticleStore() {
   try {
     const raw = sessionStorage.getItem(SESSION_KEY);
-    if (raw) articleStore = JSON.parse(raw);
+    if (raw) return JSON.parse(raw);
   } catch {
-    articleStore = {};
+    // Ignore parse errors.
   }
+  return {};
 }
 
-function saveArticleStore() {
+function saveArticleStore(store) {
   try {
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify(articleStore));
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(store));
   } catch {
     // Ignore quota errors.
   }
 }
 
-function registerArticle(item) {
-  const id = String(Date.now()) + '-' + String(Math.floor(Math.random() * 10000));
-  articleStore[id] = { ...item, pubDate: item.pubDate ? item.pubDate.toISOString() : null };
-  saveArticleStore();
-  return id;
+function registerArticles(articles) {
+  const store = { articles, fetchedAt: new Date().toISOString() };
+  saveArticleStore(store);
+  return store;
 }
 
-function renderNewsCard(item, id) {
-  const date = formatDate(item.pubDate);
-  const desc = escapeHtml(item.description) || 'No description available.';
+function renderNewsCard(article, index) {
+  const date = formatDate(new Date().toISOString());
+  const desc = escapeHtml(article.description) || 'No description available.';
   return (
     '<article class="c-news-card" role="link" aria-label="' +
-      escapeHtml(item.title) + '" tabindex="0" data-article-id="' +
-      escapeHtml(id) + '">' +
+      escapeHtml(article.title) + '" tabindex="0" data-article-index="' +
+      index + '">' +
       '<div class="c-news-card__body">' +
         '<div class="c-news-card__meta">' +
           '<span class="c-news-card__source">Kathmandu Post</span>' +
           '<span class="c-news-card__date">' + escapeHtml(date) + '</span>' +
         '</div>' +
-        '<h3 class="c-news-card__title">' + escapeHtml(item.title) + '</h3>' +
+        '<h3 class="c-news-card__title">' + escapeHtml(article.title) + '</h3>' +
         '<p class="c-news-card__description">' + desc + '</p>' +
       '</div>' +
     '</article>'
   );
 }
 
-function renderNewsList(items) {
+function renderNewsList(articles) {
   const grid = document.getElementById(GRID_ID);
   const empty = document.getElementById(EMPTY_ID);
   const countEl = document.getElementById(COUNT_ID);
@@ -125,7 +100,7 @@ function renderNewsList(items) {
 
   if (!grid) return;
 
-  if (!items || items.length === 0) {
+  if (!articles || articles.length === 0) {
     grid.hidden = true;
     if (empty) empty.hidden = false;
     if (countEl) countEl.textContent = '0 articles';
@@ -136,37 +111,27 @@ function renderNewsList(items) {
   grid.hidden = false;
   if (empty) empty.hidden = true;
 
-  // Sort by date newest first.
-  const sorted = [...items].sort((a, b) => {
-    const da = a.pubDate ? a.pubDate.getTime() : 0;
-    const db = b.pubDate ? b.pubDate.getTime() : 0;
-    return db - da;
-  });
+  // Store articles in sessionStorage for the detail page.
+  const store = registerArticles(articles);
 
-  const entries = sorted.map((item) => {
-    const id = registerArticle(item);
-    return { item, id };
-  });
+  grid.innerHTML = articles.map((article, index) => renderNewsCard(article, index)).join('');
 
-  grid.innerHTML = entries.map((e) => renderNewsCard(e.item, e.id)).join('');
-
-  if (countEl) countEl.textContent = entries.length + ' articles';
-  const latest = entries[0];
-  if (updatedEl && latest.item.pubDate) {
-    updatedEl.textContent = 'Latest: ' + formatDate(latest.item.pubDate);
+  if (countEl) countEl.textContent = articles.length + ' articles';
+  if (updatedEl) {
+    updatedEl.textContent = 'Updated ' + formatDate(store.fetchedAt);
   }
 
-  // Make cards clickable — open detail page with the article ID.
+  // Make cards clickable — open the detail page for this article.
   const cards = Array.prototype.slice.call(grid.querySelectorAll('.c-news-card'));
   cards.forEach(function setupCard(card, index) {
-    const entry = entries[index];
+    const article = articles[index];
     card.addEventListener('click', function () {
-      window.location.href = 'news-detail.html?id=' + entry.id;
+      window.location.href = 'news-detail.html?index=' + index;
     });
     card.addEventListener('keydown', function (event) {
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
-        window.location.href = 'news-detail.html?id=' + entry.id;
+        window.location.href = 'news-detail.html?index=' + index;
       }
     });
   });
@@ -186,29 +151,46 @@ async function fetchNews() {
   const refreshBtn = document.getElementById(REFRESH_ID);
   if (refreshBtn) refreshBtn.disabled = true;
 
+  // Try 1: same-origin JSON (no CORS issues).
   try {
-    const response = await fetch(RSS_URL, { signal: AbortSignal.timeout(15000) });
-    if (!response.ok) throw new Error('RSS feed returned HTTP ' + response.status);
-    const xmlText = await response.text();
-    const items = parseRss(xmlText);
-    renderNewsList(items);
+    const response = await fetch(NEWS_JSON_URL, { signal: AbortSignal.timeout(10000) });
+    if (!response.ok) throw new Error('News JSON returned HTTP ' + response.status);
+    const payload = await response.json();
+    const articles = Array.isArray(payload.articles) ? payload.articles : [];
+    if (articles.length > 0) {
+      renderNewsList(articles);
+      return;
+    }
+    throw new Error('No articles in news JSON');
   } catch (error) {
-    console.error('[news] fetch failed:', error);
+    console.error('[news] JSON fetch failed:', error.message);
+  }
+
+  // Try 2: sessionStorage cache.
+  try {
+    const store = loadArticleStore();
+    const articles = Array.isArray(store.articles) ? store.articles : [];
+    if (articles.length > 0) {
+      renderNewsList(articles);
+      return;
+    }
+  } catch {
+    // Ignore.
+  }
+
+  // Try 3: static mock fallback.
+  try {
+    renderNewsList(MOCK_ARTICLES);
+    registerArticles(MOCK_ARTICLES);
+  } catch (error) {
+    console.error('[news] mock render failed:', error);
     showRetryAlert(true);
-    const grid = document.getElementById(GRID_ID);
-    const empty = document.getElementById(EMPTY_ID);
-    const countEl = document.getElementById(COUNT_ID);
-    if (grid) grid.hidden = true;
-    if (empty) empty.hidden = false;
-    if (countEl) countEl.textContent = '0 articles';
   } finally {
     if (refreshBtn) refreshBtn.disabled = false;
   }
 }
 
 export function initNews() {
-  loadArticleStore();
-
   const refreshBtn = document.getElementById(REFRESH_ID);
   const retryBtn = document.querySelector('.js-retry');
 

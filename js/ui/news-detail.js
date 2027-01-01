@@ -1,9 +1,9 @@
-// News detail page: reads an article ID from the URL, looks it up in
+// News detail page: reads an article index from the URL, looks it up in
 // sessionStorage (populated by news-list.js), and renders the full article.
 
 import { initThemeToggle } from './theme-toggle.js';
 
-const URL_PARAM = 'id';
+const URL_PARAM = 'index';
 const TITLE_ID = 'news-detail-title';
 const DATE_ID = 'news-detail-date';
 const AUTHOR_ID = 'news-detail-author';
@@ -45,7 +45,7 @@ function loadArticleStore() {
   } catch {
     // Ignore parse errors.
   }
-  return {};
+  return null;
 }
 
 function initBackButton() {
@@ -57,7 +57,7 @@ function initBackButton() {
   }
 }
 
-function renderArticle(article) {
+function renderArticle(article, store) {
   const titleEl = document.getElementById(TITLE_ID);
   const dateEl = document.getElementById(DATE_ID);
   const authorEl = document.getElementById(AUTHOR_ID);
@@ -66,12 +66,16 @@ function renderArticle(article) {
   const linkEl = document.getElementById(ORIGINAL_LINK_ID);
 
   if (titleEl) titleEl.textContent = escapeHtml(article.title || 'Untitled');
-  if (dateEl) dateEl.textContent = formatDate(article.pubDate);
-  if (authorEl) authorEl.textContent = article.author ? 'By ' + escapeHtml(article.author) : '';
-  if (sourceEl) sourceEl.textContent = 'Kathmandu Post';
+  if (dateEl) dateEl.textContent = formatDate(store.fetchedAt);
+  if (authorEl) authorEl.textContent = 'Kathmandu Post';
+  if (sourceEl) sourceEl.textContent = 'Nepali Financial News';
   if (contentEl) {
     const description = escapeHtml(article.description || 'No description available.');
-    contentEl.innerHTML = '<p>' + description.replace(/\n/g, '</p><p>') + '</p>';
+    contentEl.innerHTML =
+      '<p>' + description.replace(/\n/g, '</p><p>') + '</p>' +
+      '<p class="mt-4 text-muted small">Source: <a href="' +
+      escapeHtml(article.link) + '" target="_blank" rel="noopener noreferrer">' +
+      escapeHtml(article.link) + '</a></p>';
   }
   if (linkEl && article.link) {
     linkEl.href = article.link;
@@ -82,8 +86,8 @@ export function initNewsDetail() {
   initBackButton();
   initThemeToggle();
 
-  const articleId = getUrlParam(URL_PARAM);
-  if (!articleId) {
+  const articleIndex = getUrlParam(URL_PARAM);
+  if (articleIndex === null) {
     const contentEl = document.getElementById(CONTENT_ID);
     if (contentEl) {
       contentEl.innerHTML =
@@ -92,17 +96,35 @@ export function initNewsDetail() {
     return;
   }
 
-  const store = loadArticleStore();
-  const article = store[articleId];
-
-  if (!article) {
+  const index = Number(articleIndex);
+  if (!Number.isFinite(index) || index < 0) {
     const contentEl = document.getElementById(CONTENT_ID);
     if (contentEl) {
       contentEl.innerHTML =
-        '<p class="text-muted">Article not found. It may have expired from the session cache. <a href="news.html">Return to news listing</a>.</p>';
+        '<p class="text-muted">Invalid article. <a href="news.html">Return to news listing</a>.</p>';
     }
     return;
   }
 
-  renderArticle(article);
+  const store = loadArticleStore();
+  if (!store || !Array.isArray(store.articles)) {
+    const contentEl = document.getElementById(CONTENT_ID);
+    if (contentEl) {
+      contentEl.innerHTML =
+        '<p class="text-muted">No news data available. <a href="news.html">Return to news listing</a>.</p>';
+    }
+    return;
+  }
+
+  const article = store.articles[index];
+  if (!article) {
+    const contentEl = document.getElementById(CONTENT_ID);
+    if (contentEl) {
+      contentEl.innerHTML =
+        '<p class="text-muted">Article not found. <a href="news.html">Return to news listing</a>.</p>';
+    }
+    return;
+  }
+
+  renderArticle(article, store);
 }
