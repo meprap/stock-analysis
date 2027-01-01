@@ -25,7 +25,7 @@ const MOCK_ARTICLES = [
   {
     title: 'Hydropower sector attracts record foreign investment',
     link: 'https://kathmandupost.com/money/2027/01/01/hydropower-foreign-investment',
-    description: 'Nepal’s hydropower sector has attracted record foreign direct investment in the first half of the fiscal year.',
+    description: "Nepal's hydropower sector has attracted record foreign direct investment in the first half of the fiscal year.",
   },
 ];
 
@@ -56,7 +56,7 @@ function loadArticleStore() {
   } catch {
     // Ignore parse errors.
   }
-  return {};
+  return null;
 }
 
 function saveArticleStore(store) {
@@ -65,12 +65,6 @@ function saveArticleStore(store) {
   } catch {
     // Ignore quota errors.
   }
-}
-
-function registerArticles(articles) {
-  const store = { articles, fetchedAt: new Date().toISOString() };
-  saveArticleStore(store);
-  return store;
 }
 
 function renderNewsCard(article, index) {
@@ -112,7 +106,8 @@ function renderNewsList(articles) {
   if (empty) empty.hidden = true;
 
   // Store articles in sessionStorage for the detail page.
-  const store = registerArticles(articles);
+  const store = { articles, fetchedAt: new Date().toISOString() };
+  saveArticleStore(store);
 
   grid.innerHTML = articles.map((article, index) => renderNewsCard(article, index)).join('');
 
@@ -181,7 +176,7 @@ async function fetchNews() {
   // Try 3: static mock fallback.
   try {
     renderNewsList(MOCK_ARTICLES);
-    registerArticles(MOCK_ARTICLES);
+    saveArticleStore({ articles: MOCK_ARTICLES, fetchedAt: new Date().toISOString() });
   } catch (error) {
     console.error('[news] mock render failed:', error);
     showRetryAlert(true);
@@ -207,3 +202,8 @@ export function initNews() {
 
 // Auto-initialize when the module loads.
 initNews();
+
+// Expose for debugging.
+if (typeof window !== 'undefined') {
+  window.initNews = initNews;
+}
