@@ -131,7 +131,7 @@ function renderHero(article) {
         escapeHtml(imageUrl) +
         '" alt="' +
         escapeHtml(article.title) +
-        '" class="c-news-hero__image-img" loading="eager" onerror="this.style.display=\'none\';this.previousElementSibling.style.display=\'block\';">'
+        '" class="c-news-hero__image-img" loading="eager" onerror="this.style.display=\'none\';var p=this.previousElementSibling;if(p)p.style.display=\'block\';">'
       : '<div class="c-news-image-placeholder c-news-image-placeholder--hero" style="--hue:' +
         ((articleIndex(article) * 37) % 360) +
         'deg"></div>';
@@ -163,7 +163,7 @@ function renderCategorySection(category, articles) {
             escapeHtml(article.imageUrl) +
             '" alt="' +
             escapeHtml(article.title) +
-            '" class="c-news-category-image-img" loading="lazy" onerror="this.style.display=\'none\';this.previousElementSibling.style.display=\'block\';">'
+            '" class="c-news-category-image-img" loading="lazy" onerror="this.style.display=\'none\';var p=this.previousElementSibling;if(p)p.style.display=\'block\';">'
           : '<div class="c-news-image-placeholder" style="aspect-ratio: 4 / 3; --hue:' +
             ((article.__index * 37) % 360) +
             'deg"></div>') +
@@ -228,7 +228,7 @@ function renderStoryCard(article, index) {
           escapeHtml(imageUrl) +
           '" alt="' +
           escapeHtml(article.title) +
-          '" class="c-news-card-image-img" loading="lazy" onerror="this.style.display=\'none\';this.previousElementSibling.style.display=\'block\';">'
+          '" class="c-news-card-image-img" loading="lazy" onerror="this.style.display=\'none\';var p=this.previousElementSibling;if(p)p.style.display=\'block\';">'
         : '<div class="c-news-image-placeholder" style="aspect-ratio: 16 / 9; --hue:' +
           hue +
           'deg"></div>') +

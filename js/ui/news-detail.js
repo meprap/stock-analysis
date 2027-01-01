@@ -144,7 +144,7 @@ function renderArticle(article, store) {
         escapeHtml(article.imageUrl) +
         '" alt="' +
         escapeHtml(article.title) +
-        '" class="c-news-detail-image-img" loading="eager" onerror="this.style.display=\'none\';this.previousElementSibling.style.display=\'block\';">';
+        '" class="c-news-detail-image-img" loading="eager" onerror="this.style.display=\'none\';var p=this.previousElementSibling;if(p)p.style.display=\'block\';">';
     } else {
       heroImageEl.style.setProperty('--hue', hue + 'deg');
     }
@@ -180,7 +180,7 @@ function renderRelated(articles, currentIndex) {
             escapeHtml(imageUrl) +
             '" alt="' +
             escapeHtml(article.title) +
-            '" class="c-news-card-image-img" loading="lazy" onerror="this.style.display=\'none\';this.previousElementSibling.style.display=\'block\';">'
+            '" class="c-news-card-image-img" loading="lazy" onerror="this.style.display=\'none\';var p=this.previousElementSibling;if(p)p.style.display=\'block\';">'
           : '<div class="c-news-image-placeholder" style="aspect-ratio: 16 / 9; --hue:' +
             hue +
             'deg"></div>') +
