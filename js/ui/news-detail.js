@@ -137,14 +137,14 @@ function renderArticle(article, store) {
     const hue = (Number(article.__index) * 37) % 360;
     if (article.imageUrl) {
       heroImageEl.innerHTML =
+        '<div class="c-news-image-placeholder c-news-image-placeholder--detail" style="--hue:' +
+        hue +
+        'deg" style="display:none;"></div>' +
         '<img src="' +
         escapeHtml(article.imageUrl) +
         '" alt="' +
         escapeHtml(article.title) +
-        '" class="c-news-detail-image-img" loading="eager" onerror="this.style.display=\'none\';this.previousElementSibling.style.display=\'block\';">' +
-        '<div class="c-news-image-placeholder c-news-image-placeholder--detail" style="--hue:' +
-        hue +
-        'deg" style="display:none;"></div>';
+        '" class="c-news-detail-image-img" loading="eager" onerror="this.style.display=\'none\';this.previousElementSibling.style.display=\'block\';">';
     } else {
       heroImageEl.style.setProperty('--hue', hue + 'deg');
     }
@@ -173,14 +173,14 @@ function renderRelated(articles, currentIndex) {
         escapeHtml(article.title) + '" tabindex="0">' +
         '<div class="c-news-card__image">' +
         (imageUrl
-          ? '<img src="' +
+          ? '<div class="c-news-image-placeholder" style="aspect-ratio: 16 / 9; --hue:' +
+            hue +
+            'deg" style="display:none;"></div>' +
+            '<img src="' +
             escapeHtml(imageUrl) +
             '" alt="' +
             escapeHtml(article.title) +
-            '" class="c-news-card-image-img" loading="lazy" onerror="this.style.display=\'none\';this.previousElementSibling.style.display=\'block\';">' +
-            '<div class="c-news-image-placeholder" style="aspect-ratio: 16 / 9; --hue:' +
-            hue +
-            'deg" style="display:none;"></div>'
+            '" class="c-news-card-image-img" loading="lazy" onerror="this.style.display=\'none\';this.previousElementSibling.style.display=\'block\';">'
           : '<div class="c-news-image-placeholder" style="aspect-ratio: 16 / 9; --hue:' +
             hue +
             'deg"></div>') +
