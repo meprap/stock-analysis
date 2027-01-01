@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Nepali financial news article detail." />
+    <title>News Detail | NEPSE Screener</title>
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("nepse-theme");
+          if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          document.documentElement.setAttribute("data-bs-theme", t);
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="assets/css/app.css" />
+    <link rel="stylesheet" href="assets/css/news.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="c-masthead">
+      <div class="c-masthead__inner container-fluid row g-5">
+        <div class="c-masthead__brand d-flex align-items-center gap-2 col">
+          <a href="/" class="c-masthead__brand-link text-decoration-none d-flex align-items-center gap-2">
+            <span class="c-masthead__mark" aria-hidden="true">
+              <svg class="c-icon c-icon--lg c-icon--accent" viewBox="0 0 24 24" focusable="false">
+                <circle cx="12" cy="12" r="9" fill="none"/>
+                <polyline points="6 18 9 13 12 16 15 11 18 8" fill="none"/>
+              </svg>
+            </span>
+            <div>
+              <p class="c-masthead__eyebrow mb-0">NEPSE market intelligence</p>
+              <h1 class="c-masthead__title h3 mb-0">NEPSE 30-Day Signal &amp; Top 10 Screener</h1>
+            </div>
+          </a>
+        </div>
+        <div class="c-masthead__meta col-auto">
+          <button id="js-back" class="c-button c-button--icon js-theme-toggle" type="button" aria-label="Go back to news">
+            <svg class="c-icon c-icon--lg c-icon--muted" viewBox="0 0 24 24" focusable="false">
+              <path d="M11 18l-6-6 6-6M5 12h14" fill="none"/>
+            </svg>
+          </button>
+          <button
+            id="js-theme-toggle"
+            class="c-button c-button--icon js-theme-toggle"
+            type="button"
+            aria-label="Switch to dark mode"
+          >
+            <span class="js-theme-icon" aria-hidden="true">☾</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="container-fluid">
+      <article class="c-section c-news-detail" aria-labelledby="news-detail-title">
+        <header class="c-news-detail__header mb-4">
+          <h1 id="news-detail-title" class="c-news-detail__title"></h1>
+          <div class="c-news-detail__meta d-flex flex-wrap align-items-center gap-3 text-muted mb-3">
+            <time class="c-news-detail__date" id="news-detail-date"></time>
+            <span class="c-news-detail__author" id="news-detail-author"></span>
+            <span class="c-news-detail__source" id="news-detail-source">Kathmandu Post</span>
+          </div>
+        </header>
+
+        <div class="c-news-detail__content" id="news-detail-content"></div>
+
+        <div class="c-news-detail__actions mt-4 pt-4 border-top">
+          <a
+            id="news-detail-original-link"
+            class="c-button c-button--ghost d-inline-flex align-items-center gap-2"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <svg class="c-icon c-icon--sm c-icon--muted" viewBox="0 0 24 24" focusable="false">
+              <path d="M18 13v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6M15 3h6v6" fill="none"/>
+            </svg>
+            <span>Read original article</span>
+          </a>
+        </div>
+      </article>
+    </main>
+
+    <footer class="c-footer">
+      <div class="c-footer__inner container-fluid">
+        <p class="c-footer__note">News sourced from Kathmandu Post RSS — for informational purposes only.</p>
+      </div>
+    </footer>
+
+    <script type="module" src="js/ui/news-detail.js"></script>
+  </body>
+</html>

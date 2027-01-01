@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Nepali financial news — share market, gold, and business updates from Nepal." />
+    <title>Nepali Financial News | NEPSE Screener</title>
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("nepse-theme");
+          if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          document.documentElement.setAttribute("data-bs-theme", t);
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="assets/css/app.css" />
+    <link rel="stylesheet" href="assets/css/news.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="c-masthead">
+      <div class="c-masthead__inner container-fluid row g-5">
+        <div class="c-masthead__brand d-flex align-items-center gap-2 col">
+          <a href="/" class="c-masthead__brand-link text-decoration-none d-flex align-items-center gap-2">
+            <span class="c-masthead__mark" aria-hidden="true">
+              <svg class="c-icon c-icon--lg c-icon--accent" viewBox="0 0 24 24" focusable="false">
+                <circle cx="12" cy="12" r="9" fill="none"/>
+                <polyline points="6 18 9 13 12 16 15 11 18 8" fill="none"/>
+              </svg>
+            </span>
+            <div>
+              <p class="c-masthead__eyebrow mb-0">NEPSE market intelligence</p>
+              <h1 class="c-masthead__title h3 mb-0">NEPSE 30-Day Signal &amp; Top 10 Screener</h1>
+            </div>
+          </a>
+        </div>
+        <div class="c-masthead__meta col-auto">
+          <p id="last-updated" class="c-masthead__updated"></p>
+          <button
+            id="js-theme-toggle"
+            class="c-button c-button--icon js-theme-toggle"
+            type="button"
+            aria-label="Switch to dark mode"
+          >
+            <span class="js-theme-icon" aria-hidden="true">☾</span>
+          </button>
+        </div>
+      </div>
+      <nav class="c-nav" aria-label="Main navigation">
+        <div class="container-fluid">
+          <ul class="c-nav__list">
+            <li><a class="c-nav__link" href="/">Home</a></li>
+            <li><a class="c-nav__link" href="news.html" aria-current="page">News</a></li>
+          </ul>
+        </div>
+      </nav>
+    </header>
+
+    <main id="main" class="container-fluid">
+      <div
+        class="js-retry-alert d-flex flex-wrap align-items-center justify-content-between mb-4 p-3"
+        role="alert"
+        hidden
+      >
+        <p class="c-alert__text">Could not load market news.</p>
+        <button type="button" class="js-retry">Retry</button>
+      </div>
+
+      <section class="c-section" aria-labelledby="news-heading">
+        <div class="c-news-header d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+          <div>
+            <h2 id="news-heading" class="c-section__title">Nepali Financial News</h2>
+            <p class="c-news__subtitle">Share market, gold, and business news from Nepal.</p>
+          </div>
+          <div class="c-news__controls d-flex align-items-center gap-2">
+            <button
+              type="button"
+              class="c-button c-button--ghost js-news-refresh"
+              aria-label="Refresh news"
+            >
+              <svg class="c-icon c-icon--sm c-icon--muted" viewBox="0 0 24 24" focusable="false">
+                <path d="M21 12a9 9 0 0 0-9-9 9.5 9.5 0 0 0-5 2.12l1.5 1.5" fill="none"/>
+                <path d="M3 12a9 9 0 0 0 9 9 9.5 9.5 0 0 0 5-2.12l-1.5-1.5" fill="none"/>
+              </svg>
+              <span>Refresh</span>
+            </button>
+            <span class="c-news__count" id="news-count">— articles</span>
+          </div>
+        </div>
+
+        <div class="c-news-grid" id="news-grid"></div>
+
+        <div id="news-empty" class="c-news-empty" hidden>
+          <p class="c-news__empty-text">No financial news available right now. Try again later.</p>
+        </div>
+
+        <p id="news-updated" class="c-news__updated mt-3"></p>
+      </section>
+    </main>
+
+    <footer class="c-footer">
+      <div class="c-footer__inner container-fluid">
+        <p class="c-footer__note">News sourced from Kathmandu Post RSS — for informational purposes only.</p>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script type="module">
+      import { initThemeToggle } from './js/ui/theme-toggle.js';
+      initThemeToggle();
+    </script>
+    <script type="module" src="js/ui/news-list.js"></script>
+  </body>
+</html>
