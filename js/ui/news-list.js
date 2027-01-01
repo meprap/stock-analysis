@@ -16,16 +16,22 @@ const MOCK_ARTICLES = [
     title: 'NEPSE index crosses 2,600 as banking shares lead rally',
     link: 'https://kathmandupost.com/money/2027/01/01/nepse-index-crosses-2600',
     description: 'The Nepal Stock Exchange index gained over 100 points on Tuesday as banking and finance shares led the market rally.',
+    source: 'Kathmandu Post',
+    pubDate: new Date().toISOString(),
   },
   {
     title: 'Gold price hits new record in Nepal market',
     link: 'https://kathmandupost.com/money/2027/01/01/gold-price-record-nepal',
     description: 'Fine gold prices reached an all-time high in the Nepali market on Wednesday, driven by strong festive demand.',
+    source: 'Kathmandu Post',
+    pubDate: new Date().toISOString(),
   },
   {
     title: 'Hydropower sector attracts record foreign investment',
     link: 'https://kathmandupost.com/money/2027/01/01/hydropower-foreign-investment',
     description: "Nepal's hydropower sector has attracted record foreign direct investment in the first half of the fiscal year.",
+    source: 'Kathmandu Post',
+    pubDate: new Date().toISOString(),
   },
 ];
 
@@ -39,9 +45,9 @@ function escapeHtml(unsafe) {
     .replace(/'/g, '&#39;');
 }
 
-function formatDate(isoString) {
-  if (!isoString) return 'Date unavailable';
-  const d = new Date(isoString);
+function formatDate(dateString) {
+  if (!dateString) return 'Date unavailable';
+  const d = new Date(dateString);
   if (Number.isNaN(d.getTime())) return 'Date unavailable';
   return new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Asia/Kathmandu',
@@ -68,7 +74,7 @@ function saveArticleStore(store) {
 }
 
 function renderNewsCard(article, index) {
-  const date = formatDate(new Date().toISOString());
+  const date = formatDate(article.pubDate);
   const desc = escapeHtml(article.description) || 'No description available.';
   return (
     '<article class="c-news-card" role="link" aria-label="' +
@@ -76,7 +82,7 @@ function renderNewsCard(article, index) {
       index + '">' +
       '<div class="c-news-card__body">' +
         '<div class="c-news-card__meta">' +
-          '<span class="c-news-card__source">Kathmandu Post</span>' +
+          '<span class="c-news-card__source">' + escapeHtml(article.source || 'Nepal News') + '</span>' +
           '<span class="c-news-card__date">' + escapeHtml(date) + '</span>' +
         '</div>' +
         '<h3 class="c-news-card__title">' + escapeHtml(article.title) + '</h3>' +
@@ -112,7 +118,9 @@ function renderNewsList(articles) {
   grid.innerHTML = articles.map((article, index) => renderNewsCard(article, index)).join('');
 
   if (countEl) countEl.textContent = articles.length + ' articles';
-  if (updatedEl) {
+  if (updatedEl && articles[0].pubDate) {
+    updatedEl.textContent = 'Latest: ' + formatDate(articles[0].pubDate);
+  } else if (updatedEl) {
     updatedEl.textContent = 'Updated ' + formatDate(store.fetchedAt);
   }
 

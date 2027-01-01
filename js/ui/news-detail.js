@@ -22,9 +22,9 @@ function escapeHtml(unsafe) {
     .replace(/'/g, '&#39;');
 }
 
-function formatDate(isoString) {
-  if (!isoString) return 'Date unavailable';
-  const d = new Date(isoString);
+function formatDate(dateString) {
+  if (!dateString) return 'Date unavailable';
+  const d = new Date(dateString);
   if (Number.isNaN(d.getTime())) return 'Date unavailable';
   return new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Asia/Kathmandu',
@@ -66,9 +66,9 @@ function renderArticle(article, store) {
   const linkEl = document.getElementById(ORIGINAL_LINK_ID);
 
   if (titleEl) titleEl.textContent = escapeHtml(article.title || 'Untitled');
-  if (dateEl) dateEl.textContent = formatDate(store.fetchedAt);
-  if (authorEl) authorEl.textContent = 'Kathmandu Post';
-  if (sourceEl) sourceEl.textContent = 'Nepali Financial News';
+  if (dateEl) dateEl.textContent = formatDate(article.pubDate || store.fetchedAt);
+  if (authorEl) authorEl.textContent = 'By ' + escapeHtml(article.source || 'Nepal News');
+  if (sourceEl) sourceEl.textContent = escapeHtml(article.source || 'Nepal News');
   if (contentEl) {
     const description = escapeHtml(article.description || 'No description available.');
     contentEl.innerHTML =
