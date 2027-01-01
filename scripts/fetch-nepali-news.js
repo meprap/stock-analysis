@@ -1,6 +1,7 @@
 // Fetches Nepal news from multiple RSS sources, filters for Nepal share
-// market, gold, and silver related news, and saves as data/nepali-news.json
-// for the GitHub Pages app.
+// market, gold, and silver related news, extracts article images from
+// og:image meta tags, and saves as data/nepali-news.json for the GitHub
+// Pages app.
 
 import { writeFileSync, mkdirSync } from 'node:fs';
 
@@ -89,6 +90,32 @@ function parseRss(xmlText) {
   return items;
 }
 
+async function extractImageUrl(articleUrl) {
+  try {
+    const response = await fetch(articleUrl, {
+      signal: AbortSignal.timeout(10000),
+      headers: { 'Accept': 'text/html' },
+    });
+    if (!response.ok) return null;
+    const html = await response.text();
+
+    // Try og:image first, then twitter:image
+    const ogImage = html.match(
+      /<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i
+    );
+    if (ogImage) return ogImage[1];
+
+    const twitterImage = html.match(
+      /<meta[^>]+name=["']twitter:image["'][^>]+content=["']([^"']+)["']/i
+    );
+    if (twitterImage) return twitterImage[1];
+
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 async function main() {
   const allItems = [];
   const seenLinks = new Set();
@@ -107,10 +134,22 @@ async function main() {
       const items = parseRss(xmlText);
 
       for (const item of items) {
-        if (!seenLinks.has(item.link)) {
-          seenLinks.add(item.link);
-          allItems.push({ ...item, source: source.name });
+        if (seenLinks.has(item.link)) continue;
+        seenLinks.add(item.link);
+
+        // Extract image from article page.
+        let imageUrl = null;
+        try {
+          imageUrl = await extractImageUrl(item.link);
+        } catch {
+          imageUrl = null;
         }
+
+        allItems.push({ ...item, source: source.name, imageUrl });
+        console.log('[' + source.name + '] ' + (imageUrl ? '✓' : '✗') + ' ' + item.title.slice(0, 60));
+
+        // Small delay to be polite to the origin servers.
+        await new Promise((resolve) => setTimeout(resolve, 300));
       }
 
       console.log('[' + source.name + '] fetched ' + items.length + ' matching articles');

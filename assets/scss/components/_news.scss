@@ -317,6 +317,41 @@ $news-markets: #B02A1E;
   font-weight: 600;
 }
 
+// ── Real image styles ──
+.c-news-hero__image-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.c-news-card-image-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.c-news-category-image-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  border-radius: 0.375rem;
+}
+
+.c-news-detail-image-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  border-radius: 1rem 1rem 0 0;
+}
+
 // ── Category Sections ──
 .c-news-categories {
   margin-bottom: 2.25rem;

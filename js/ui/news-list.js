@@ -122,10 +122,19 @@ function renderHero(article) {
   }
   if (dateEl) dateEl.textContent = formatDate(article.pubDate);
   if (imageEl) {
-    imageEl.innerHTML =
-      '<div class="c-news-image-placeholder c-news-image-placeholder--hero" style="--hue:' +
-      ((articleIndex(article) * 37) % 360) +
-      'deg"></div>';
+    const imageUrl = article.imageUrl;
+    imageEl.innerHTML = imageUrl
+      ? '<img src="' +
+        escapeHtml(imageUrl) +
+        '" alt="' +
+        escapeHtml(article.title) +
+        '" class="c-news-hero__image-img" loading="eager" onerror="this.style.display=\'none\';this.previousElementSibling.style.display=\'block\';">' +
+        '<div class="c-news-image-placeholder c-news-image-placeholder--hero" style="--hue:' +
+        ((articleIndex(article) * 37) % 360) +
+        'deg" style="display:none;"></div>'
+      : '<div class="c-news-image-placeholder c-news-image-placeholder--hero" style="--hue:' +
+        ((articleIndex(article) * 37) % 360) +
+        'deg"></div>';
   }
   if (linkEl && article.link) {
     linkEl.href = 'news-detail.html?index=0';
@@ -145,10 +154,19 @@ function renderCategorySection(category, articles) {
         '<a href="news-detail.html?index=' +
         escapeHtml(article.__index) +
         '" class="c-news-category-story">' +
-        '<div class="c-news-category-story__image" style="--hue:' +
-        ((article.__index * 37) % 360) +
-        'deg">' +
-        '<div class="c-news-image-placeholder" style="aspect-ratio: 4 / 3"></div>' +
+        '<div class="c-news-category-story__image">' +
+        (article.imageUrl
+          ? '<img src="' +
+            escapeHtml(article.imageUrl) +
+            '" alt="' +
+            escapeHtml(article.title) +
+            '" class="c-news-category-image-img" loading="lazy" onerror="this.style.display=\'none\';this.previousElementSibling.style.display=\'block\';">' +
+            '<div class="c-news-image-placeholder" style="aspect-ratio: 4 / 3; --hue:' +
+            ((article.__index * 37) % 360) +
+            'deg" style="display:none;"></div>'
+          : '<div class="c-news-image-placeholder" style="aspect-ratio: 4 / 3; --hue:' +
+            ((article.__index * 37) % 360) +
+            'deg"></div>') +
         '</div>' +
         '<div class="c-news-category-story__body">' +
         '<h4 class="c-news-category-story__title">' +
@@ -196,12 +214,24 @@ function renderStoryCard(article, index) {
   const date = formatDate(article.pubDate);
   const desc = escapeHtml(article.description) || 'No description available.';
   const hue = (article.__index * 37) % 360;
+  const imageUrl = article.imageUrl;
   return (
     '<article class="c-news-card" role="link" aria-label="' +
       escapeHtml(article.title) + '" tabindex="0" data-article-index="' +
       index + '">' +
-      '<div class="c-news-card__image" style="--hue:' + hue + 'deg">' +
-      '<div class="c-news-image-placeholder" style="aspect-ratio: 16 / 9"></div>' +
+      '<div class="c-news-card__image">' +
+      (imageUrl
+        ? '<img src="' +
+          escapeHtml(imageUrl) +
+          '" alt="' +
+          escapeHtml(article.title) +
+          '" class="c-news-card-image-img" loading="lazy" onerror="this.style.display=\'none\';this.previousElementSibling.style.display=\'block\';">' +
+          '<div class="c-news-image-placeholder" style="aspect-ratio: 16 / 9; --hue:' +
+          hue +
+          'deg" style="display:none;"></div>'
+        : '<div class="c-news-image-placeholder" style="aspect-ratio: 16 / 9; --hue:' +
+          hue +
+          'deg"></div>') +
       '</div>' +
       '<div class="c-news-card__body">' +
         '<div class="c-news-card__meta">' +

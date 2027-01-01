@@ -135,7 +135,19 @@ function renderArticle(article, store) {
   }
   if (heroImageEl) {
     const hue = (Number(article.__index) * 37) % 360;
-    heroImageEl.style.setProperty('--hue', hue + 'deg');
+    if (article.imageUrl) {
+      heroImageEl.innerHTML =
+        '<img src="' +
+        escapeHtml(article.imageUrl) +
+        '" alt="' +
+        escapeHtml(article.title) +
+        '" class="c-news-detail-image-img" loading="eager" onerror="this.style.display=\'none\';this.previousElementSibling.style.display=\'block\';">' +
+        '<div class="c-news-image-placeholder c-news-image-placeholder--detail" style="--hue:' +
+        hue +
+        'deg" style="display:none;"></div>';
+    } else {
+      heroImageEl.style.setProperty('--hue', hue + 'deg');
+    }
   }
 }
 
@@ -155,11 +167,23 @@ function renderRelated(articles, currentIndex) {
 
   grid.innerHTML = related.map((article) => {
     const hue = (article.__index * 37) % 360;
+    const imageUrl = article.imageUrl;
     return (
       '<article class="c-news-card" role="link" aria-label="' +
         escapeHtml(article.title) + '" tabindex="0">' +
-        '<div class="c-news-card__image" style="--hue:' + hue + 'deg">' +
-        '<div class="c-news-image-placeholder" style="aspect-ratio: 16 / 9"></div>' +
+        '<div class="c-news-card__image">' +
+        (imageUrl
+          ? '<img src="' +
+            escapeHtml(imageUrl) +
+            '" alt="' +
+            escapeHtml(article.title) +
+            '" class="c-news-card-image-img" loading="lazy" onerror="this.style.display=\'none\';this.previousElementSibling.style.display=\'block\';">' +
+            '<div class="c-news-image-placeholder" style="aspect-ratio: 16 / 9; --hue:' +
+            hue +
+            'deg" style="display:none;"></div>'
+          : '<div class="c-news-image-placeholder" style="aspect-ratio: 16 / 9; --hue:' +
+            hue +
+            'deg"></div>') +
         '</div>' +
         '<div class="c-news-card__body">' +
           '<div class="c-news-card__meta">' +
