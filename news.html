@@ -3,8 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Nepali financial news — share market, gold, and business updates from Nepal." />
-    <title>Nepali Financial News | NEPSE Screener</title>
+    <meta
+      name="description"
+      content="Nepal share market, gold, and silver news — NEPSE updates, bullion prices, and financial headlines."
+    />
+    <title>Nepal Financial News | NEPSE, Gold & Silver</title>
     <script>
       (function () {
         try {
@@ -25,43 +28,69 @@
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <header class="c-masthead">
-      <div class="c-masthead__inner container-fluid row g-5">
-        <div class="c-masthead__brand d-flex align-items-center gap-2 col">
-          <a href="/" class="c-masthead__brand-link text-decoration-none d-flex align-items-center gap-2">
-            <span class="c-masthead__mark" aria-hidden="true">
-              <svg class="c-icon c-icon--lg c-icon--accent" viewBox="0 0 24 24" focusable="false">
-                <circle cx="12" cy="12" r="9" fill="none"/>
-                <polyline points="6 18 9 13 12 16 15 11 18 8" fill="none"/>
-              </svg>
-            </span>
-            <div>
-              <p class="c-masthead__eyebrow mb-0">NEPSE market intelligence</p>
-              <h1 class="c-masthead__title h3 mb-0">NEPSE 30-Day Signal &amp; Top 10 Screener</h1>
-            </div>
-          </a>
+    <!-- News Portal Masthead -->
+    <header class="c-news-masthead">
+      <div class="c-news-masthead__inner container-fluid">
+        <div class="c-news-masthead__top d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+          <div class="c-news-masthead__brand d-flex align-items-center gap-2">
+            <a href="/" class="text-decoration-none d-flex align-items-center gap-2">
+              <span class="c-news-masthead__mark" aria-hidden="true">
+                <svg class="c-icon c-icon--lg c-icon--accent" viewBox="0 0 24 24" focusable="false">
+                  <circle cx="12" cy="12" r="9" fill="none"/>
+                  <polyline points="6 18 9 13 12 16 15 11 18 8" fill="none"/>
+                </svg>
+              </span>
+              <div>
+                <p class="c-news-masthead__eyebrow mb-0">NEPSE market intelligence</p>
+                <h1 class="c-news-masthead__title mb-0">Nepal Financial News</h1>
+              </div>
+            </a>
+          </div>
+          <div class="c-news-masthead__meta d-none d-md-flex align-items-center gap-3">
+            <span id="news-masthead-time" class="c-news-masthead__time"></span>
+            <button
+              id="js-theme-toggle"
+              class="c-button c-button--icon js-theme-toggle"
+              type="button"
+              aria-label="Switch to dark mode"
+            >
+              <span class="js-theme-icon" aria-hidden="true">☾</span>
+            </button>
+          </div>
         </div>
-        <div class="c-masthead__meta col-auto">
-          <p id="last-updated" class="c-masthead__updated"></p>
-          <button
-            id="js-theme-toggle"
-            class="c-button c-button--icon js-theme-toggle"
-            type="button"
-            aria-label="Switch to dark mode"
-          >
-            <span class="js-theme-icon" aria-hidden="true">☾</span>
-          </button>
+
+        <nav class="c-news-nav" aria-label="Main navigation">
+          <div class="container-fluid">
+            <ul class="c-news-nav__list">
+              <li><a class="c-news-nav__link" href="/">Home</a></li>
+              <li><a class="c-news-nav__link c-news-nav__link--active" href="news.html" aria-current="page">News</a></li>
+              <li><a class="c-news-nav__link category-pill" data-category="share-market">Share Market</a></li>
+              <li><a class="c-news-nav__link category-pill" data-category="gold-silver">Gold &amp; Silver</a></li>
+              <li><a class="c-news-nav__link category-pill" data-category="economy">Economy</a></li>
+              <li><a class="c-news-nav__link category-pill" data-category="markets">Markets</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Breaking News Ticker -->
+    <div class="c-news-breaking" aria-live="polite">
+      <div class="c-news-breaking__inner">
+        <span class="c-news-breaking__label">Breaking</span>
+        <div class="c-news-breaking__marquee">
+          <span class="c-news-breaking__item">NEPSE index crosses 2,600 as banking shares lead rally</span>
+          <span class="c-news-breaking__separator">│</span>
+          <span class="c-news-breaking__item">Gold prices hit new record in Nepal market</span>
+          <span class="c-news-breaking__separator">│</span>
+          <span class="c-news-breaking__item">Silver remains stable amid global cues</span>
+          <span class="c-news-breaking__separator">│</span>
+          <span class="c-news-breaking__item">Hydropower sector attracts record foreign investment</span>
+          <span class="c-news-breaking__separator">│</span>
+          <span class="c-news-breaking__item">Share market closes higher on positive global signals</span>
         </div>
       </div>
-      <nav class="c-nav" aria-label="Main navigation">
-        <div class="container-fluid">
-          <ul class="c-nav__list">
-            <li><a class="c-nav__link" href="/">Home</a></li>
-            <li><a class="c-nav__link" href="news.html" aria-current="page">News</a></li>
-          </ul>
-        </div>
-      </nav>
-    </header>
+    </div>
 
     <main id="main" class="container-fluid">
       <div
@@ -73,13 +102,43 @@
         <button type="button" class="js-retry">Retry</button>
       </div>
 
-      <section class="c-section" aria-labelledby="news-heading">
-        <div class="c-news-header d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
-          <div>
-            <h2 id="news-heading" class="c-section__title">Nepali Financial News</h2>
-            <p class="c-news__subtitle">Nepal share market, gold, and silver news from Nepali sources.</p>
+      <!-- Hero / Featured Story -->
+      <section class="c-news-hero" aria-labelledby="news-hero-heading">
+        <div class="c-news-hero__wrap">
+          <div class="c-news-hero__content">
+            <div class="c-news-hero__meta d-flex align-items-start gap-2 mb-2">
+              <span class="c-news-hero__badge">Featured</span>
+              <time class="c-news-hero__date" id="news-hero-date"></time>
+            </div>
+            <h1 id="news-hero-heading" class="c-news-hero__title"></h1>
+            <p class="c-news-hero__excerpt" id="news-hero-excerpt"></p>
+            <div class="c-news-hero__actions mt-4">
+              <a class="c-news-hero__read-more" id="news-hero-link">Read full story →</a>
+            </div>
           </div>
-          <div class="c-news__controls d-flex align-items-center gap-2">
+          <div class="c-news-hero__image" id="news-hero-image">
+            <div class="c-news-image-placeholder c-news-image-placeholder--hero"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Category Sections -->
+      <section class="c-news-categories" aria-labelledby="news-categories-heading">
+        <h2 id="news-categories-heading" class="c-news-categories__title">Market Sections</h2>
+
+        <div class="c-news-category-grid" id="news-category-grid">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- All Stories List -->
+      <section class="c-news-list" aria-labelledby="news-list-heading">
+        <div class="c-news-list__header d-flex flex-wrap justify-content-between align-items-center mb-3">
+          <div>
+            <h2 id="news-list-heading" class="c-news-list__title">All Stories</h2>
+            <p class="c-news-list__subtitle" id="news-list-subtitle"></p>
+          </div>
+          <div class="c-news-list__controls d-flex align-items-center gap-2">
             <button
               type="button"
               class="c-button c-button--ghost js-news-refresh"
@@ -95,9 +154,10 @@
           </div>
         </div>
 
-        <div class="c-news-grid" id="news-grid"></div>
+        <div class="c-news-list__grid" id="news-grid"></div>
 
         <div id="news-empty" class="c-news-empty" hidden>
+          <div class="c-news-empty__icon">📰</div>
           <p class="c-news__empty-text">No financial news available right now. Try again later.</p>
         </div>
 

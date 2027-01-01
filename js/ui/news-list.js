@@ -1,6 +1,9 @@
-// News listing page: fetches business/finance news from a same-origin
-// JSON file (updated hourly by GitHub Actions), with fallbacks to
-// sessionStorage and a static mock.
+// News listing page with portal layout:
+// - Hero / featured story (first article)
+// - Category sections (Share Market, Gold & Silver, Economy, Markets)
+// - All stories grid
+// - Category pill filtering
+// Data comes from same-origin JSON (updated hourly by GitHub Actions).
 
 const NEWS_JSON_URL = 'data/nepali-news.json?t=' + Date.now();
 const SESSION_KEY = 'nepse-news-articles';
@@ -10,6 +13,20 @@ const EMPTY_ID = 'news-empty';
 const COUNT_ID = 'news-count';
 const UPDATED_ID = 'news-updated';
 const REFRESH_ID = 'js-news-refresh';
+const HERO_TITLE_ID = 'news-hero-title';
+const HERO_EXCERPT_ID = 'news-hero-excerpt';
+const HERO_DATE_ID = 'news-hero-date';
+const HERO_IMAGE_ID = 'news-hero-image';
+const HERO_LINK_ID = 'news-hero-link';
+const CATEGORY_GRID_ID = 'news-category-grid';
+const LIST_SUBTITLE_ID = 'news-list-subtitle';
+
+const CATEGORIES = [
+  { key: 'share-market', label: 'Share Market', keywords: ['share', 'stock', 'nepse', 'nse', 'शेयर', 'बजार'] },
+  { key: 'gold-silver', label: 'Gold & Silver', keywords: ['gold', 'silver', 'सुन', 'चाँदी', 'bullion'] },
+  { key: 'economy', label: 'Economy', keywords: ['economy', 'economic', 'अर्थतन्त्र', 'बैंक', 'ब्याज', 'मुद्रा', 'रुपैयाँ'] },
+  { key: 'markets', label: 'Markets', keywords: ['market', 'price', 'rate', 'mūlya', 'दर', 'trade', 'trading'] },
+];
 
 const MOCK_ARTICLES = [
   {
@@ -27,10 +44,10 @@ const MOCK_ARTICLES = [
     pubDate: new Date().toISOString(),
   },
   {
-    title: 'Hydropower sector attracts record foreign investment',
-    link: 'https://kathmandupost.com/money/2027/01/01/hydropower-foreign-investment',
-    description: "Nepal's hydropower sector has attracted record foreign direct investment in the first half of the fiscal year.",
-    source: 'Kathmandu Post',
+    title: 'Silver remains stable amid global cues',
+    link: 'https://nepalnews.com/2027/01/01/gold-prices-fall-slightly-silver-remains-stable/',
+    description: 'Silver prices held steady in the Nepali bullion market on Thursday as international cues remained mixed.',
+    source: 'Nepalnews.com',
     pubDate: new Date().toISOString(),
   },
 ];
@@ -55,6 +72,19 @@ function formatDate(dateString) {
   }).format(d);
 }
 
+function matchesCategory(article, category) {
+  const text = (article.title + ' ' + (article.description || '') + ' ' + (article.link || '')).toLowerCase();
+  return category.keywords.some((kw) => text.includes(kw.toLowerCase()));
+}
+
+function categorizeArticles(articles) {
+  const categorized = {};
+  CATEGORIES.forEach((cat) => {
+    categorized[cat.key] = articles.filter((a) => matchesCategory(a, cat));
+  });
+  return categorized;
+}
+
 function loadArticleStore() {
   try {
     const raw = sessionStorage.getItem(SESSION_KEY);
@@ -73,20 +103,113 @@ function saveArticleStore(store) {
   }
 }
 
-function renderNewsCard(article, index) {
+function imagePlaceholderClasses(articleIndex, total) {
+  // Use article index to pick a subtle color variant via inline style
+  const hue = (articleIndex * 37) % 360;
+  return `c-news-image-placeholder c-news-image-placeholder--card`;
+}
+
+function renderHero(article) {
+  const titleEl = document.getElementById(HERO_TITLE_ID);
+  const excerptEl = document.getElementById(HERO_EXCERPT_ID);
+  const dateEl = document.getElementById(HERO_DATE_ID);
+  const imageEl = document.getElementById(HERO_IMAGE_ID);
+  const linkEl = document.getElementById(HERO_LINK_ID);
+
+  if (titleEl) titleEl.textContent = escapeHtml(article.title || 'Untitled');
+  if (excerptEl) {
+    excerptEl.textContent = escapeHtml(article.description || 'No description available.');
+  }
+  if (dateEl) dateEl.textContent = formatDate(article.pubDate);
+  if (imageEl) {
+    imageEl.innerHTML =
+      '<div class="c-news-image-placeholder c-news-image-placeholder--hero" style="--hue:' +
+      ((articleIndex(article) * 37) % 360) +
+      'deg"></div>';
+  }
+  if (linkEl && article.link) {
+    linkEl.href = 'news-detail.html?index=0';
+  }
+}
+
+// articleIndex is used for placeholder color variation; stored on the article object.
+function articleIndex(article) {
+  return Number(article.__index) || 0;
+}
+
+function renderCategorySection(category, articles) {
+  const topArticles = articles.slice(0, 4);
+  const storiesHtml = topArticles
+    .map(
+      (article, i) =>
+        '<a href="news-detail.html?index=' +
+        escapeHtml(article.__index) +
+        '" class="c-news-category-story">' +
+        '<div class="c-news-category-story__image" style="--hue:' +
+        ((article.__index * 37) % 360) +
+        'deg">' +
+        '<div class="c-news-image-placeholder" style="aspect-ratio: 4 / 3"></div>' +
+        '</div>' +
+        '<div class="c-news-category-story__body">' +
+        '<h4 class="c-news-category-story__title">' +
+        escapeHtml(article.title) +
+        '</h4>' +
+        '<div class="c-news-category-story__meta">' +
+        '<span class="c-news-card__source">' +
+        escapeHtml(article.source || 'Nepal News') +
+        '</span>' +
+        '<span class="c-news-card__date">' +
+        escapeHtml(formatDate(article.pubDate)) +
+        '</span>' +
+        '</div>' +
+        '</div>' +
+        '</a>'
+    )
+    .join('');
+
+  const badgeColorClass = (() => {
+    switch (category.key) {
+      case 'share-market': return 'c-news-detail__badge--share-market';
+      case 'gold-silver': return 'c-news-detail__badge--gold-silver';
+      case 'economy': return 'c-news-detail__badge--economy';
+      case 'markets': return 'c-news-detail__badge--markets';
+      default: return '';
+    }
+  })();
+
+  return (
+    '<section class="c-news-category-section">' +
+    '<div class="c-news-category__header">' +
+    '<h3 class="c-news-category__title">' +
+    escapeHtml(category.label) +
+    '</h3>' +
+    '<a href="#" class="c-news-category__view-all">View all →</a>' +
+    '</div>' +
+    '<div class="c-news-category__stories">' +
+    storiesHtml +
+    '</div>' +
+    '</section>'
+  );
+}
+
+function renderStoryCard(article, index) {
   const date = formatDate(article.pubDate);
   const desc = escapeHtml(article.description) || 'No description available.';
+  const hue = (article.__index * 37) % 360;
   return (
     '<article class="c-news-card" role="link" aria-label="' +
       escapeHtml(article.title) + '" tabindex="0" data-article-index="' +
       index + '">' +
+      '<div class="c-news-card__image" style="--hue:' + hue + 'deg">' +
+      '<div class="c-news-image-placeholder" style="aspect-ratio: 16 / 9"></div>' +
+      '</div>' +
       '<div class="c-news-card__body">' +
         '<div class="c-news-card__meta">' +
           '<span class="c-news-card__source">' + escapeHtml(article.source || 'Nepal News') + '</span>' +
           '<span class="c-news-card__date">' + escapeHtml(date) + '</span>' +
         '</div>' +
         '<h3 class="c-news-card__title">' + escapeHtml(article.title) + '</h3>' +
-        '<p class="c-news-card__description">' + desc + '</p>' +
+        '<p class="c-news-card__excerpt">' + desc + '</p>' +
       '</div>' +
     '</article>'
   );
@@ -97,6 +220,9 @@ function renderNewsList(articles) {
   const empty = document.getElementById(EMPTY_ID);
   const countEl = document.getElementById(COUNT_ID);
   const updatedEl = document.getElementById(UPDATED_ID);
+  const heroTitleEl = document.getElementById(HERO_TITLE_ID);
+  const categoryGridEl = document.getElementById(CATEGORY_GRID_ID);
+  const listSubtitleEl = document.getElementById(LIST_SUBTITLE_ID);
 
   if (!grid) return;
 
@@ -105,36 +231,65 @@ function renderNewsList(articles) {
     if (empty) empty.hidden = false;
     if (countEl) countEl.textContent = '0 articles';
     if (updatedEl) updatedEl.textContent = '';
+    if (heroTitleEl) heroTitleEl.textContent = 'No featured story';
+    if (categoryGridEl) categoryGridEl.innerHTML = '';
+    if (listSubtitleEl) listSubtitleEl.textContent = '';
     return;
   }
 
   grid.hidden = false;
   if (empty) empty.hidden = true;
 
-  // Store articles in sessionStorage for the detail page.
-  const store = { articles, fetchedAt: new Date().toISOString() };
+  // Assign __index based on position for consistent placeholder colors.
+  const indexed = articles.map((article, i) => ({ ...article, __index: i }));
+
+  // Store for detail page.
+  const store = { articles: indexed, fetchedAt: new Date().toISOString() };
   saveArticleStore(store);
 
-  grid.innerHTML = articles.map((article, index) => renderNewsCard(article, index)).join('');
+  // Hero = first article.
+  const featured = indexed[0];
+  renderHero(featured);
 
-  if (countEl) countEl.textContent = articles.length + ' articles';
-  if (updatedEl && articles[0].pubDate) {
-    updatedEl.textContent = 'Latest: ' + formatDate(articles[0].pubDate);
+  // Categorize rest (excluding featured).
+  const rest = indexed.slice(1);
+  const categorized = categorizeArticles(rest);
+
+  // Render category sections.
+  if (categoryGridEl) {
+    categoryGridEl.innerHTML = CATEGORIES.map((cat) => {
+      const catArticles = categorized[cat.key] || [];
+      if (catArticles.length === 0) return '';
+      return renderCategorySection(cat, catArticles);
+    }).join('');
+  }
+
+  // Render all stories grid.
+  if (grid) {
+    grid.innerHTML = indexed.map((article, index) => renderStoryCard(article, index)).join('');
+  }
+
+  if (countEl) countEl.textContent = indexed.length + ' articles';
+  if (updatedEl && featured.pubDate) {
+    updatedEl.textContent = 'Latest: ' + formatDate(featured.pubDate);
   } else if (updatedEl) {
     updatedEl.textContent = 'Updated ' + formatDate(store.fetchedAt);
   }
+  if (listSubtitleEl) {
+    listSubtitleEl.textContent = indexed.length + ' stories from Nepali financial sources';
+  }
 
-  // Make cards clickable — open the detail page for this article.
+  // Wire up card clicks.
   const cards = Array.prototype.slice.call(grid.querySelectorAll('.c-news-card'));
   cards.forEach(function setupCard(card, index) {
-    const article = articles[index];
+    const article = indexed[index];
     card.addEventListener('click', function () {
-      window.location.href = 'news-detail.html?index=' + index;
+      window.location.href = 'news-detail.html?index=' + article.__index;
     });
     card.addEventListener('keydown', function (event) {
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
-        window.location.href = 'news-detail.html?index=' + index;
+        window.location.href = 'news-detail.html?index=' + article.__index;
       }
     });
   });
@@ -183,8 +338,9 @@ async function fetchNews() {
 
   // Try 3: static mock fallback.
   try {
-    renderNewsList(MOCK_ARTICLES);
-    saveArticleStore({ articles: MOCK_ARTICLES, fetchedAt: new Date().toISOString() });
+    const mockWithIndex = MOCK_ARTICLES.map((a, i) => ({ ...a, __index: i }));
+    renderNewsList(mockWithIndex);
+    saveArticleStore({ articles: mockWithIndex, fetchedAt: new Date().toISOString() });
   } catch (error) {
     console.error('[news] mock render failed:', error);
     showRetryAlert(true);

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Nepali financial news article detail." />
+    <meta name="description" content="Nepal financial news article detail." />
     <title>News Detail | NEPSE Screener</title>
     <script>
       (function () {
@@ -21,59 +21,85 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="assets/css/app.css" />
-    <link rel="stylesheet" href="assets/css/news.css" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <header class="c-masthead">
-      <div class="c-masthead__inner container-fluid row g-5">
-        <div class="c-masthead__brand d-flex align-items-center gap-2 col">
-          <a href="/" class="c-masthead__brand-link text-decoration-none d-flex align-items-center gap-2">
-            <span class="c-masthead__mark" aria-hidden="true">
-              <svg class="c-icon c-icon--lg c-icon--accent" viewBox="0 0 24 24" focusable="false">
-                <circle cx="12" cy="12" r="9" fill="none"/>
-                <polyline points="6 18 9 13 12 16 15 11 18 8" fill="none"/>
+    <header class="c-news-masthead">
+      <div class="c-news-masthead__inner container-fluid">
+        <div class="c-news-masthead__top d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+          <div class="c-news-masthead__brand d-flex align-items-center gap-2">
+            <a href="/" class="text-decoration-none d-flex align-items-center gap-2">
+              <span class="c-news-masthead__mark" aria-hidden="true">
+                <svg class="c-icon c-icon--lg c-icon--accent" viewBox="0 0 24 24" focusable="false">
+                  <circle cx="12" cy="12" r="9" fill="none"/>
+                  <polyline points="6 18 9 13 12 16 15 11 18 8" fill="none"/>
+                </svg>
+              </span>
+              <div>
+                <p class="c-news-masthead__eyebrow mb-0">NEPSE market intelligence</p>
+                <h1 class="c-news-masthead__title mb-0">Nepal Financial News</h1>
+              </div>
+            </a>
+          </div>
+          <div class="c-news-masthead__meta d-none d-md-flex align-items-center gap-3">
+            <button id="js-back" class="c-button c-button--icon" type="button" aria-label="Go back to news">
+              <svg class="c-icon c-icon--lg c-icon--muted" viewBox="0 0 24 24" focusable="false">
+                <path d="M11 18l-6-6 6-6M5 12h14" fill="none"/>
               </svg>
-            </span>
-            <div>
-              <p class="c-masthead__eyebrow mb-0">NEPSE market intelligence</p>
-              <h1 class="c-masthead__title h3 mb-0">NEPSE 30-Day Signal &amp; Top 10 Screener</h1>
-            </div>
-          </a>
-        </div>
-        <div class="c-masthead__meta col-auto">
-          <button id="js-back" class="c-button c-button--icon js-theme-toggle" type="button" aria-label="Go back to news">
-            <svg class="c-icon c-icon--lg c-icon--muted" viewBox="0 0 24 24" focusable="false">
-              <path d="M11 18l-6-6 6-6M5 12h14" fill="none"/>
-            </svg>
-          </button>
-          <button
-            id="js-theme-toggle"
-            class="c-button c-button--icon js-theme-toggle"
-            type="button"
-            aria-label="Switch to dark mode"
-          >
-            <span class="js-theme-icon" aria-hidden="true">☾</span>
-          </button>
+            </button>
+            <button
+              id="js-theme-toggle"
+              class="c-button c-button--icon js-theme-toggle"
+              type="button"
+              aria-label="Switch to dark mode"
+            >
+              <span class="js-theme-icon" aria-hidden="true">☾</span>
+            </button>
+          </div>
         </div>
       </div>
     </header>
 
     <main id="main" class="container-fluid">
-      <article class="c-section c-news-detail" aria-labelledby="news-detail-title">
-        <header class="c-news-detail__header mb-4">
-          <h1 id="news-detail-title" class="c-news-detail__title"></h1>
-          <div class="c-news-detail__meta d-flex flex-wrap align-items-center gap-3 text-muted mb-3">
-            <time class="c-news-detail__date" id="news-detail-date"></time>
-            <span class="c-news-detail__author" id="news-detail-author"></span>
-            <span class="c-news-detail__source" id="news-detail-source">Kathmandu Post</span>
+      <article class="c-news-detail" aria-labelledby="news-detail-title">
+        <header class="c-news-detail__header">
+          <div class="c-news-detail__hero-image">
+            <div class="c-news-image-placeholder c-news-image-placeholder--detail"></div>
+          </div>
+          <div class="c-news-detail__head">
+            <div class="c-news-detail__meta-top d-flex flex-wrap align-items-start gap-3 mb-2">
+              <span class="c-news-detail__badge" id="news-detail-category"></span>
+              <time class="c-news-detail__date" id="news-detail-date"></time>
+              <span class="c-news-detail__read-time" id="news-detail-read-time"></span>
+            </div>
+            <h1 id="news-detail-title" class="c-news-detail__title"></h1>
+            <p class="c-news-detail__subtitle" id="news-detail-subtitle"></p>
+            <div class="c-news-detail__byline d-flex align-items-center gap-2 mt-3">
+              <span class="c-news-detail__author">By <span id="news-detail-author"></span></span>
+              <span class="c-news-detail__source">· <span id="news-detail-source"></span></span>
+            </div>
           </div>
         </header>
 
-        <div class="c-news-detail__content" id="news-detail-content"></div>
+        <div class="c-news-detail__body" id="news-detail-content"></div>
 
-        <div class="c-news-detail__actions mt-4 pt-4 border-top">
+        <div class="c-news-detail__actions mt-5 pt-5 border-top">
+          <div class="c-news-detail__share d-flex align-items-center gap-3 mb-4">
+            <span class="c-news-detail__share-label">Share:</span>
+            <a href="#" class="c-news-detail__share-btn" aria-label="Share on Facebook">
+              <svg class="c-icon c-icon--sm" viewBox="0 0 24 24" focusable="false"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.082 3.168 9.426 7.623 11.171v-9.04h-2.117v-3.11h2.117V7.01c0-2.651 1.481-4.39 3.813-4.39 1.02 0 1.581 0.105 2.237 0.26v3.24h-1.48c-1.328 0-1.615 0.727-1.615 1.446v1.886h2.65l-0.593 3.11h-2.057v9.04c4.455-1.746 7.577-6.089 7.577-11.171" fill="none"/></svg>
+            </a>
+            <a href="#" class="c-news-detail__share-btn" aria-label="Share on X">
+              <svg class="c-icon c-icon--sm" viewBox="0 0 24 24" focusable="false"><path d="M23.475 5.308c-.828.367-1.71.603-2.627.708.955-.573 1.648-1.48 1.977-2.572-.894.531-1.88.903-2.933 1.107-.844-.899-2.04-1.464-3.362-1.464-2.542 0-4.605 2.063-4.605 4.608 0 .36.04.712.108 1.058-3.825-.192-7.214-2.023-9.57-4.803-.395.68-.628 1.45-.628 2.273 0 1.598.813 3.006 2.04 3.858-.754-.024-1.463-.23-2.11-.583v.06c0 2.236 1.586 4.099 3.695 4.523-.386.105-.795.162-1.206.162-.296 0-.583-.03-.869-.093a4.137 4.137 0 0 0 1.253 5.546c-.931.314-1.912.474-2.937.474-.718 0-1.425-.076-2.114-.22.737 2.297 2.88 3.965 5.326 4.012-.758.206-1.532.312-2.329.312-.568 0-1.123-.056-1.666-.162.58 1.826 2.248 3.148 4.274 3.185-1.557 1.219-3.527 1.946-5.65 1.946-.368 0-.731-.022-1.097-.066 2.02 1.32 4.424 2.065 6.926 2.065 8.327 0 12.888-6.904 8.327-12.887.127-.646.197-1.298.197-1.956 0-2.035-.423-4.027-1.19-5.894" fill="none"/></svg>
+            </a>
+            <a href="#" class="c-news-detail__share-btn" aria-label="Share on LinkedIn">
+              <svg class="c-icon c-icon--sm" viewBox="0 0 24 24" focusable="false"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.145-1.85 3.37 0 3.801 2.242 3.801 4.57v6.286zM5.337 7.433c-1.144 0-2.071-.926-2.071-2.071 0-1.145.93-2.071 2.071-2.071 1.146 0 2.071.927 2.071 2.071 0 1.145-.93 2.071-2.071 2.071zM23.463 6.283H18.26c0-1.886-1.521-3.42-3.42-3.42-3.42 0-3.938 3.007-3.938 4.931v5.916H5.128V9h3.417v1.561h.046c.477-.9 1.637-1.85 3.145-1.85 3.37 0 3.801 2.242 3.801 4.57v6.286h3.556v-4.832c0-.759.212-1.436.63-2.008.418-.572 1.177-.91 1.984-.91 1.248 0 2.299.778 2.399 1.444.1 1.761 0 2.748 0 4.047v5.054h3.557V9.072c.002-2.647-1.354-4.789-3.692-4.789z" fill="none"/></svg>
+            </a>
+            <a href="#" class="c-news-detail__share-btn" aria-label="Copy link">
+              <svg class="c-icon c-icon--sm" viewBox="0 0 24 24" focusable="false"><path d="M16 1H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V3c0-1.1-.9-2-2-2zm-2 16H6v-4h8v4zm0-5H6V3h8v10z" fill="none"/></svg>
+            </a>
+          </div>
           <a
             id="news-detail-original-link"
             class="c-button c-button--ghost d-inline-flex align-items-center gap-2"
@@ -86,6 +112,11 @@
             <span>Read original article</span>
           </a>
         </div>
+
+        <section class="c-news-related mt-5">
+          <h3 class="c-news-related__title">Related Stories</h3>
+          <div class="c-news-related__grid" id="news-related-grid"></div>
+        </section>
       </article>
     </main>
 
@@ -96,5 +127,9 @@
     </footer>
 
     <script type="module" src="js/ui/news-detail.js"></script>
+    <script type="module">
+      import { initNewsDetail } from './js/ui/news-detail.js';
+      initNewsDetail();
+    </script>
   </body>
 </html>
