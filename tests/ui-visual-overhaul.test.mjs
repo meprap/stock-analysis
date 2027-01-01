@@ -140,15 +140,20 @@ await test('index.html loads Google Fonts then only local app.css, no tokens.css
 });
 
 await test('index.html keeps required hooks and skip link', function () {
-  for (const id of ['kpi-grid', 'market-prediction', 'top10-body', 'screener-body', 'last-updated', 'signal-filters', 'sector-select', 'screener-search', 'js-theme-toggle', 'dialog-breakdown', 'market-prediction-heading']) {
+  // Note: #last-updated and #js-theme-toggle are now rendered by the reusable
+  // header component (js/ui/header.js) and are not present in static HTML.
+  for (const id of ['kpi-grid', 'market-prediction', 'top10-body', 'screener-body', 'signal-filters', 'sector-select', 'screener-search', 'dialog-breakdown', 'market-prediction-heading']) {
     assert.ok(indexSource.includes('id="' + id + '"'), 'missing #' + id);
   }
   assert.ok(indexSource.indexOf('skip-link') < indexSource.indexOf('<main'), 'skip link before main');
+  assert.ok(indexSource.includes('<header id="site-header"></header>'), 'reusable header container present');
 });
 
 await test('index.html keeps container-fluid on main, masthead inner, footer inner', function () {
   assert.ok(indexSource.includes('id="main" class="container-fluid"'));
-  assert.ok(classTokens(indexSource).filter((t) => t === 'container-fluid').length >= 3, 'container-fluid on three containers');
+  // Note: masthead inner's container-fluid is now rendered by js/ui/header.js,
+  // so static HTML has main + footer only.
+  assert.ok(classTokens(indexSource).filter((t) => t === 'container-fluid').length >= 2, 'container-fluid on main + footer');
 });
 
 await test('index.html applies approved layout utilities', function () {

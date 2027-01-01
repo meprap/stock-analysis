@@ -25,41 +25,7 @@
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <header class="c-news-masthead">
-      <div class="c-news-masthead__inner container-fluid">
-        <div class="c-news-masthead__top d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-          <div class="c-news-masthead__brand d-flex align-items-center gap-2">
-            <a href="/" class="text-decoration-none d-flex align-items-center gap-2">
-              <span class="c-news-masthead__mark" aria-hidden="true">
-                <svg class="c-icon c-icon--lg c-icon--accent" viewBox="0 0 24 24" focusable="false">
-                  <circle cx="12" cy="12" r="9" fill="none"/>
-                  <polyline points="6 18 9 13 12 16 15 11 18 8" fill="none"/>
-                </svg>
-              </span>
-              <div>
-                <p class="c-news-masthead__eyebrow mb-0">NEPSE market intelligence</p>
-                <h1 class="c-news-masthead__title mb-0">Nepal Financial News</h1>
-              </div>
-            </a>
-          </div>
-          <div class="c-news-masthead__meta d-none d-md-flex align-items-center gap-3">
-            <button id="js-back" class="c-button c-button--icon" type="button" aria-label="Go back to news">
-              <svg class="c-icon c-icon--lg c-icon--muted" viewBox="0 0 24 24" focusable="false">
-                <path d="M11 18l-6-6 6-6M5 12h14" fill="none"/>
-              </svg>
-            </button>
-            <button
-              id="js-theme-toggle"
-              class="c-button c-button--icon js-theme-toggle"
-              type="button"
-              aria-label="Switch to dark mode"
-            >
-              <span class="js-theme-icon" aria-hidden="true">☾</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </header>
+    <header id="site-header"></header>
 
     <main id="main" class="container-fluid">
       <article class="c-news-detail" aria-labelledby="news-detail-title">
@@ -126,6 +92,20 @@
       </div>
     </footer>
 
+    <script type="module">
+      import { renderHeader } from './js/ui/header.js';
+      renderHeader(document.getElementById('site-header'), {
+        brandLabel: 'NEPSE market intelligence',
+        brandTitle: 'Nepal Financial News',
+        brandUrl: '../',
+        activePage: 'news',
+        backUrl: 'news.html',
+      });
+    </script>
+    <script type="module">
+      import { initThemeToggle } from './js/ui/theme-toggle.js';
+      initThemeToggle();
+    </script>
     <script type="module" src="js/ui/news-detail.js"></script>
     <script type="module">
       import { initNewsDetail } from './js/ui/news-detail.js';

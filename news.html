@@ -28,51 +28,7 @@
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <!-- News Portal Masthead -->
-    <header class="c-news-masthead">
-      <div class="c-news-masthead__inner container-fluid">
-        <div class="c-news-masthead__top d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-          <div class="c-news-masthead__brand d-flex align-items-center gap-2">
-            <a href="/" class="text-decoration-none d-flex align-items-center gap-2">
-              <span class="c-news-masthead__mark" aria-hidden="true">
-                <svg class="c-icon c-icon--lg c-icon--accent" viewBox="0 0 24 24" focusable="false">
-                  <circle cx="12" cy="12" r="9" fill="none"/>
-                  <polyline points="6 18 9 13 12 16 15 11 18 8" fill="none"/>
-                </svg>
-              </span>
-              <div>
-                <p class="c-news-masthead__eyebrow mb-0">NEPSE market intelligence</p>
-                <h1 class="c-news-masthead__title mb-0">Nepal Financial News</h1>
-              </div>
-            </a>
-          </div>
-          <div class="c-news-masthead__meta d-none d-md-flex align-items-center gap-3">
-            <span id="news-masthead-time" class="c-news-masthead__time"></span>
-            <button
-              id="js-theme-toggle"
-              class="c-button c-button--icon js-theme-toggle"
-              type="button"
-              aria-label="Switch to dark mode"
-            >
-              <span class="js-theme-icon" aria-hidden="true">☾</span>
-            </button>
-          </div>
-        </div>
-
-        <nav class="c-news-nav" aria-label="Main navigation">
-          <div class="container-fluid">
-            <ul class="c-news-nav__list">
-              <li><a class="c-news-nav__link" href="/">Home</a></li>
-              <li><a class="c-news-nav__link c-news-nav__link--active" href="news.html" aria-current="page">News</a></li>
-              <li><a class="c-news-nav__link category-pill" data-category="share-market">Share Market</a></li>
-              <li><a class="c-news-nav__link category-pill" data-category="gold-silver">Gold &amp; Silver</a></li>
-              <li><a class="c-news-nav__link category-pill" data-category="economy">Economy</a></li>
-              <li><a class="c-news-nav__link category-pill" data-category="markets">Markets</a></li>
-            </ul>
-          </div>
-        </nav>
-      </div>
-    </header>
+    <header id="site-header"></header>
 
     <!-- Breaking News Ticker -->
     <div class="c-news-breaking" aria-live="polite">
@@ -172,6 +128,16 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script type="module">
+      import { renderHeader } from './js/ui/header.js';
+      renderHeader(document.getElementById('site-header'), {
+        brandLabel: 'NEPSE market intelligence',
+        brandTitle: 'Nepal Financial News',
+        brandUrl: '../',
+        activePage: 'news',
+        showCategoryPills: true,
+      });
+    </script>
     <script type="module">
       import { initThemeToggle } from './js/ui/theme-toggle.js';
       initThemeToggle();

@@ -455,12 +455,6 @@ $news-markets: #B02A1E;
   flex-shrink: 0;
 }
 
-.c-news-category-story__image::before {
-  content: "";
-  display: block;
-  padding-top: 60%;
-}
-
 .c-news-category-story__body {
   min-width: 0;
 }
@@ -573,12 +567,6 @@ $news-markets: #B02A1E;
   border-radius: 0.5rem 0.5rem 0 0;
   overflow: hidden;
   background: var(--border-subtle);
-}
-
-.c-news-card__image::before {
-  content: "";
-  display: block;
-  padding-top: 60%;
 }
 
 .c-news-card__body {

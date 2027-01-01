@@ -1,202 +1,47 @@
 {
-  "fetchedAt": "2027-01-01T09:10:39.267Z",
+  "fetchedAt": "2027-01-01T11:31:36.481Z",
   "sources": [
+    "Bizmandu RSS",
+    "Clickmandu RSS",
+    "Onlinekhabar RSS",
     "Nepalnews.com RSS",
-    "Kathmandu Post RSS"
+    "Kathmandu Post RSS",
+    "Google News (NEPSE)",
+    "Google News (Gold/Silver)"
   ],
-  "count": 24,
+  "count": 4,
   "articles": [
     {
-      "title": "इरान युद्धपछि बदलिँदो विश्व अर्थतन्त्र",
-      "link": "https://nepalnews.com/2027/01/01/the-changing-world-economy-after-the-iran-war/",
-      "description": "",
-      "pubDate": "Fri, 01 Jan 2027 08:15:37 +0000",
-      "source": "Nepalnews.com RSS",
-      "imageUrl": "https://nepalnews.com/wp-content/uploads/2026/12/dambisa.jpg"
+      "title": "सेयर बजार घट्ने क्रम रोकिएन, साढे ७ अंक घट्यो नेप्से",
+      "link": "https://www.onlinekhabar.com/2027/01/2088900/the-stock-market-continues-to-decline-nepse-drops-7-5-points",
+      "description": "सरकारले सेयर बजार सुधार्न नीतिगत सुधारका काम गरे पनि सेयर बजार सूचकले भने उल्टो प्रतिक्रिया दिएको हो ।",
+      "pubDate": "Fri, 01 Jan 2027 09:51:00 +0000",
+      "source": "Onlinekhabar RSS",
+      "imageUrl": "https://www.onlinekhabar.com/wp-content/uploads/2017/09/102156088-crop-600x338.jpg"
     },
     {
-      "title": "वंशजको नागरिकता निरन्तरताका लागि राप्रपाले विधेयक दर्ता गर्ने",
-      "link": "https://nepalnews.com/2027/01/01/rpp-to-register-bill-for-continuation-of-citizenship-for-descendants/",
-      "description": "",
-      "pubDate": "Fri, 01 Jan 2027 07:04:16 +0000",
-      "source": "Nepalnews.com RSS",
-      "imageUrl": "https://nepalnews.com/wp-content/uploads/2026/06/Khusbu-Oli.png"
+      "title": "सेयर बजारमा रोकिएन गिरावट, सूचक ७.४९ अंक ओरालो, धेरै गुमाउनेमा गणपतिका लगानीकर्ता",
+      "link": "https://bizmandu.com/content/20270101152236.html",
+      "description": "काठमाडौं। सेयर बजार सूचक लगातार तेस्रो दिन घटेको छ। नेप्से परिसूचक शुक्रबार ७.४९ अंक ओरालो लागेर २५३१.,०५ विन्दु कायम भएको छ। बैंकिङ बाहेकका सबै इन्डेक्सले बजार घटाएका हुन्। वाणिज्य बैंकको सूचक स्थिर हुँदा फाइनान्सको सूचक सबैभन्दा धेरै १.६६ प्रतिशतले घटेको छ। बजारमा १९५ कम्पनीका लगानीकर्ताले गुमाएका छन्। सबैभन्दा धेरै गुमाउनेमा गणपति लघुवित्तका सेयरधनी छन्। यो [&#8230;] The post सेयर बजारमा रोकिएन गिरावट, सूचक ७.४९ अंक ओरालो, धेरै गुमाउनेमा गणपतिका लगानीकर्ता appeared first on BIZMANDU .",
+      "pubDate": "Fri, 01 Jan 2027 09:37:36 +0000",
+      "source": "Bizmandu RSS",
+      "imageUrl": "https://bizmandu.com/wp-content/uploads/2024/04/Nepse.jpg"
     },
     {
-      "title": "सभामुखको कुर्सीदेखि गाउँको उत्पादनको बजारसम्म ओनसरी घर्तीको नयाँ यात्रा",
-      "link": "https://nepalnews.com/2027/01/01/onsari-ghartis-new-journey-from-the-speakers-chair-to-the-village-produce-market/",
-      "description": "",
-      "pubDate": "Fri, 01 Jan 2027 06:41:08 +0000",
-      "source": "Nepalnews.com RSS",
-      "imageUrl": "https://nepalnews.com/wp-content/uploads/2027/01/onsari.jpg"
+      "title": "लाइफ इन्स्योरेन्स कर्पोरेसनका लगानीकर्तालाई १०% बोनस सेयर, चुक्ता पुँजी ५५ करोड थपिने",
+      "link": "https://bizmandu.com/content/20270101115919.html",
+      "description": "काठमाडौं। लाइफ इन्स्योरेन्स कर्पोरेसन नेपालले गत आर्थिक वर्षको मुनाफाबाट सेयरधनीलाई लाभांश घोषणा गरेको छ। इन्स्योरेन्सको सञ्चालक समितिको बिहीबार बसेको बैठकले चुक्ता पुँजीको १० प्रतिशत बोनस सेयर र त्यसको कर प्रयोजनार्थ ०.५२ प्रतिशत नगद लाभांश वितरण गर्ने निर्णय गरेको छ। कम्पनीको चुक्ता पुँजी हाल ५ अर्ब ५० करोड रुपैयाँ छ। नेपाल बीमा प्राधिकरणबाट स्वीकृत भई इन्स्योरेन्सको [&#8230;] The post लाइफ इन्स्योरेन्स कर्पोरेसनका लगानीकर्तालाई १०% बोनस सेयर, चुक्ता पुँजी ५५ करोड थपिने appeared first on BIZMANDU .",
+      "pubDate": "Fri, 01 Jan 2027 06:14:19 +0000",
+      "source": "Bizmandu RSS",
+      "imageUrl": "https://bizmandu.com/wp-content/uploads/2027/01/LIC-Logo_.png"
     },
     {
-      "title": "सुनको मूल्य सामान्य घट्यो, चाँदीको स्थिर",
-      "link": "https://nepalnews.com/2027/01/01/gold-prices-fall-slightly-silver-remains-stable/",
-      "description": "",
-      "pubDate": "Fri, 01 Jan 2027 05:26:34 +0000",
-      "source": "Nepalnews.com RSS",
-      "imageUrl": "https://nepalnews.com/wp-content/uploads/2026/01/Gold-Price-Sunchandi-Sun-ko-Mulya-3.jpg"
-    },
-    {
-      "title": "Nepal records highest-ever tourist arrivals in 2026",
-      "link": "https://kathmandupost.com/money/2027/01/01/nepal-records-highest-ever-tourist-arrivals-in-2026",
-      "description": "The country welcomed 1.23 million international visitors, with India accounting for the largest share, followed by China and the United States.",
-      "pubDate": null,
-      "source": "Kathmandu Post RSS",
-      "imageUrl": "https://assets-cdn.kathmandupost.com/uploads/source/news/2027/third-party/thumb3-1798789026.jpg"
-    },
-    {
-      "title": "Bangladesh prime minister’s New Year gift to Shah is a ceramic tea set",
-      "link": "https://kathmandupost.com/national/2027/01/01/bangladesh-pm-s-new-year-gift-to-shah-is-a-ceramic-tea-set",
-      "description": "Tarique Rahman has extended personal greetings and gifts to five other South Asian leaders as Dhaka seeks closer regional ties.",
-      "pubDate": null,
-      "source": "Kathmandu Post RSS",
-      "imageUrl": "https://assets-cdn.kathmandupost.com/uploads/source/news/2027/third-party/GeminiGeneratedImage22d49be4311fa8941-1798780897.jpg"
-    },
-    {
-      "title": "Blackbuck numbers fall as conservation area turns into cattle pasture",
-      "link": "https://kathmandupost.com/national/2027/01/01/blackbuck-numbers-fall-as-conservation-area-turns-into-cattle-pasture",
-      "description": "Stray dogs and predators have killed dozens of the endangered antelopes, while grazing, encroachment and deteriorating fences continue to threaten their habitat.",
-      "pubDate": null,
-      "source": "Kathmandu Post RSS",
-      "imageUrl": "https://assets-cdn.kathmandupost.com/uploads/source/news/2027/news/deers-1798779480.jpg"
-    },
-    {
-      "title": "World welcomes 2027 with fireworks and hopes for peace",
-      "link": "https://kathmandupost.com/world/2027/01/01/world-welcomes-2027-with-fireworks-and-hopes-for-peace",
-      "description": "Celebrations swept across continents as 2027 began, with hopes for peace tempered by ongoing conflicts, economic hardship and extreme weather.",
-      "pubDate": null,
-      "source": "Kathmandu Post RSS",
-      "imageUrl": "https://assets-cdn.kathmandupost.com/uploads/source/news/2027/world/5A3P4SQYYBMVTOP53MEFF7DKA4-1798773860.jpg"
-    },
-    {
-      "title": "Xtreme NFL to kick off in Dharan, with hosts facing Lalitpur",
-      "link": "https://kathmandupost.com/football/2027/01/01/xtreme-nfl-to-kick-off-in-dharan-with-hosts-facing-lalitpur",
-      "description": "The ten-team competition will feature 45 matches across seven venues in its opening phase, running from February 13 to April 4.",
-      "pubDate": null,
-      "source": "Kathmandu Post RSS",
-      "imageUrl": "https://assets-cdn.kathmandupost.com/uploads/source/news/2027/third-party/thumb1-1798772707.jpg"
-    },
-    {
-      "title": "Kirtipur’s iconic heritage building faces uncertain future",
-      "link": "https://kathmandupost.com/art-culture/2027/01/01/kirtipur-s-iconic-heritage-building-faces-uncertain-future",
-      "description": "The historic Malla-era building ‘Dey Pukhusi Paraman Chhen’ has fallen into disrepair due to neglect and lack of conservation efforts.",
-      "pubDate": null,
-      "source": "Kathmandu Post RSS",
-      "imageUrl": "https://assets-cdn.kathmandupost.com/uploads/source/news/2027/lifestyle/photo1caption-1798768188.jpg"
-    },
-    {
-      "title": "Madhav Nepal ordered to post Rs10m bail in land-swap case",
-      "link": "https://kathmandupost.com/politics/2026/12/31/madhav-nepal-ordered-to-post-rs10m-bail-in-land-swap-case",
-      "description": "The former prime minister is among 97 people charged over allegations that land exceeding the legal ceiling was allowed to be exchanged instead of being transferred to government ownership.",
-      "pubDate": null,
-      "source": "Kathmandu Post RSS",
-      "imageUrl": "https://assets-cdn.kathmandupost.com/uploads/source/news/2026/news/madhavkumarnepal1copy06620220336311000x006320260944581000x0-1798729450.jpg"
-    },
-    {
-      "title": "At Kimchee, there’s more to Korean food than spice",
-      "link": "https://kathmandupost.com/food/2026/12/31/at-kimchee-there-s-more-to-korean-food-than-spice",
-      "description": "The Bauddha restaurant has its share of misses, but its japchae, kimchi, and chicken cutlet gimbap make a convincing case for Korean cuisine beyond the heat.",
-      "pubDate": null,
-      "source": "Kathmandu Post RSS",
-      "imageUrl": "https://assets-cdn.kathmandupost.com/uploads/source/news/2026/lifestyle/JapchaeBokum1-1798724600.jpg"
-    },
-    {
-      "title": "Why is buff momo cheaper than chicken momo when buffalo meat costs more?",
-      "link": "https://kathmandupost.com/money/2026/12/31/why-is-buff-momo-cheaper-than-chicken-momo-when-buffalo-meat-costs-more",
-      "description": "Buffalo meat costs nearly twice as much as chicken, yet chicken momo is pricier at many Kathmandu eateries. The difference lies in meat cuts, preparation, supply and the economics of a popular snack.",
-      "pubDate": null,
-      "source": "Kathmandu Post RSS",
-      "imageUrl": "https://assets-cdn.kathmandupost.com/uploads/source/news/2026/news/MOMO6-1798718962.jpg"
-    },
-    {
-      "title": "Around 60 feared dead in avalanche in Indian Kashmir amid worst snowfall in decades",
-      "link": "https://kathmandupost.com/world/2026/12/31/around-60-feared-dead-in-avalanche-in-indian-kashmir-amid-worst-snowfall-in-decades",
-      "description": "At least 28 bodies have been recovered from a remote village cut off by heavy snow, as rescue teams struggle to reach the avalanche-hit area.",
-      "pubDate": null,
-      "source": "Kathmandu Post RSS",
-      "imageUrl": "https://assets-cdn.kathmandupost.com/uploads/source/news/2026/third-party/Kashmiravalanche-1798719666.jpg"
-    },
-    {
-      "title": "Before Nepal build its next mega-project, it must audit the last ones",
-      "link": "https://kathmandupost.com/columns/2026/12/31/before-nepal-build-its-next-mega-project-it-must-audit-the-last-ones",
-      "description": "Any development project can make economic sense if we complete it on time and at the lowest possible cost.",
-      "pubDate": null,
-      "source": "Kathmandu Post RSS",
-      "imageUrl": "https://assets-cdn.kathmandupost.com/uploads/source/news/2026/opinion/shutterstock2626373521-1798718541.jpg"
-    },
-    {
-      "title": "Bhedetar rolls out food festival to draw New Year crowds",
-      "link": "https://kathmandupost.com/money/2026/12/31/bhedetar-rolls-out-food-festival-to-draw-new-year-crowds",
-      "description": "The 14th edition showcases ethnic and organic cuisine, indigenous cultures and local farm produce, with visitors expected from across Nepal and neighbouring Indian towns.",
-      "pubDate": null,
-      "source": "Kathmandu Post RSS",
-      "imageUrl": "https://assets-cdn.kathmandupost.com/uploads/source/news/2026/third-party/thumb-1798716011.jpg"
-    },
-    {
-      "title": "Domestic tourists drive Chitwan’s New Year hotel rush",
-      "link": "https://kathmandupost.com/money/2026/12/31/domestic-tourists-drive-chitwan-s-new-year-hotel-rush",
-      "description": "Occupancy in Sauraha has reached 80 to 90 percent, while hotels in Patihani, Jagatpur and Meghauli are also reporting strong bookings.",
-      "pubDate": null,
-      "source": "Kathmandu Post RSS",
-      "imageUrl": "https://assets-cdn.kathmandupost.com/uploads/source/news/2026/money/saurahafilephoto1311220260945021000x0-1798714578.jpg"
-    },
-    {
-      "title": "Darjeeling tea producers seek 40 percent duty on Nepali imports",
-      "link": "https://kathmandupost.com/province-no-1/2026/12/31/darjeeling-tea-producers-seek-40-percent-duty-on-nepali-imports",
-      "description": "Indian growers say cheaper tea from Nepal is undermining Darjeeling tea’s prices, reputation and distinctive identity.",
-      "pubDate": null,
-      "source": "Kathmandu Post RSS",
-      "imageUrl": "https://assets-cdn.kathmandupost.com/uploads/source/news/2026/news/Nepalitea-1798704839.jpg"
-    },
-    {
-      "title": "Trump signs legislation to ban Chinese cars through at least 2042",
-      "link": "https://kathmandupost.com/world/2026/12/31/trump-signs-legislation-to-ban-chinese-cars-through-at-least-2042",
-      "description": "The legislation could keep Chinese vehicles out of the US market for a generation, citing national security and threats to American automakers, while giving the Commerce Department powers to extend the ban indefinitely.",
-      "pubDate": null,
-      "source": "Kathmandu Post RSS",
-      "imageUrl": "https://assets-cdn.kathmandupost.com/uploads/source/news/2026/world/2026-12-31T031355Z_3_LYNXMPEMBU03C_RTROPTP_4_USA-CHINA-CARS.JPG"
-    },
-    {
-      "title": "Sauraha hotels fill up as New Year draws tourists to Chitwan",
-      "link": "https://kathmandupost.com/money/2026/12/31/sauraha-hotels-fill-up-as-new-year-draws-tourists-to-chitwan",
-      "description": "More than 90 percent of hotel rooms are occupied on New Year’s Eve, a marked turnaround from two decades ago when the resort town struggled to attract visitors.",
-      "pubDate": null,
-      "source": "Kathmandu Post RSS",
-      "imageUrl": "https://assets-cdn.kathmandupost.com/uploads/source/news/2026/news/touristssauraha-1798701195.jpg"
-    },
-    {
-      "title": "Bird count to cover 24 sites across Kathmandu Valley",
-      "link": "https://kathmandupost.com/valley/2026/12/31/bird-count-to-cover-24-sites-across-kathmandu-valley",
-      "description": "Bird Conservation Nepal’s week-long winter survey will track resident and migratory birds, as the organisation reports a decline in urban bird populations over the past decade.",
-      "pubDate": null,
-      "source": "Kathmandu Post RSS",
-      "imageUrl": "https://assets-cdn.kathmandupost.com/uploads/source/news/2026/news/birds-1798700235.jpg"
-    },
-    {
-      "title": "India extends Nepal’s 654MW power import approval until March 31",
-      "link": "https://kathmandupost.com/money/2026/12/31/india-extends-nepal-s-654mw-power-import-approval-until-march-31",
-      "description": "The extension allows Nepal to import electricity for up to 15 hours a day, although purchases remain restricted during peak-demand periods.",
-      "pubDate": null,
-      "source": "Kathmandu Post RSS",
-      "imageUrl": "https://assets-cdn.kathmandupost.com/uploads/source/news/2026/third-party/thumb8-1798699225.jpg"
-    },
-    {
-      "title": "Nepal counts the cost of disasters but overlooks what communities lose",
-      "link": "https://kathmandupost.com/national/2026/12/31/nepal-counts-the-cost-of-disasters-but-overlooks-what-communities-lose",
-      "description": "The Rasuwa-Bhotekoshi disaster destroyed more than homes and infrastructure. It left survivors grappling with grief and the loss of cultural heritage and indigenous knowledge—losses Nepal’s disaster assessments largely overlook.",
-      "pubDate": null,
-      "source": "Kathmandu Post RSS",
-      "imageUrl": "https://assets-cdn.kathmandupost.com/uploads/source/news/2026/news/main-1798698571.jpg"
-    },
-    {
-      "title": "Nepal deports 27 Chinese nationals for violating visa rules",
-      "link": "https://kathmandupost.com/national/2026/12/31/nepal-deports-27-chinese-nationals-for-violating-visa-rules",
-      "description": "Each was fined Rs50,000 and barred from re-entering Nepal for up to six years after being found engaged in business activities on tourist visas.",
-      "pubDate": null,
-      "source": "Kathmandu Post RSS",
-      "imageUrl": "https://assets-cdn.kathmandupost.com/uploads/source/news/2026/third-party/thumb1-1798693460.png"
+      "title": "सूर्यज्योति लाइफ इन्स्योरेन्सको लाभांश घोषणा, लगानीकर्तालाई १०% बोनस सेयर",
+      "link": "https://bizmandu.com/content/20270101115100.html",
+      "description": "काठमाडौं। सूर्यज्योति लाइफ इन्स्योरेन्सले गत आर्थिक वर्षको मुनाफाबाट सेयरधनीलाई लाभांश घोषणा गरेको छ। इन्स्योरेन्सको सञ्चालक समितिको बिहीबार बसेको बैठकले चुक्ता पुँजीको १० प्रतिशत बोनस सेयर र त्यसको कर प्रयोजनार्थ ०.५२ प्रतिशत नगद लाभांश वितरण गर्ने निर्णय गरेको छ। कम्पनीको चुक्ता पुँजी हाल ५ अर्ब १ करोड रुपैयाँ छ। नेपाल बीमा प्राधिकरणबाट स्वीकृत भई इन्स्योरेन्सको आगामी [&#8230;] The post सूर्यज्योति लाइफ इन्स्योरेन्सको लाभांश घोषणा, लगानीकर्तालाई १०% बोनस सेयर appeared first on BIZMANDU .",
+      "pubDate": "Fri, 01 Jan 2027 06:06:00 +0000",
+      "source": "Bizmandu RSS",
+      "imageUrl": "https://bizmandu.com/wp-content/uploads/2024/01/dividend-scaled.jpg"
     }
   ]
 }

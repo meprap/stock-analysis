@@ -84,11 +84,12 @@ function categoryBadgeClass(category) {
 }
 
 function detectCategory(article) {
-  const text = (article.title + ' ' + (article.description || '') + ' ' + (article.link || '')).toLowerCase();
-  if (/सुन|चाँदी|gold|silver|bullion/.test(text)) return 'gold-silver';
-  if (/शेयर|बजार|share|stock|nepse|nse/.test(text)) return 'share-market';
-  if (/अर्थतन्त्र|economy|economic|बैंक|ब्याज|रुपैयाँ/.test(text)) return 'economy';
-  return 'markets';
+  const cleanTitle = String(article.title || '').replace(/\s+-\s+[^-]+$/, '');
+  const text = (cleanTitle + ' ' + (article.description || '')).toLowerCase();
+  if (/सुनचाँदी|सुनको मूल्य|सुनको भाउ|सुन र चाँदी|चाँदीको मूल्य|चाँदी|\b(gold|silver|bullion|precious metal|fine gold|tejabi gold|fenegosida|tola)\b/.test(text)) {
+    return 'gold-silver';
+  }
+  return 'share-market';
 }
 
 function renderArticle(article, store) {
@@ -101,7 +102,7 @@ function renderArticle(article, store) {
   const categoryEl = document.getElementById(CATEGORY_ID);
   const readTimeEl = document.getElementById(READ_TIME_ID);
   const subtitleEl = document.getElementById(SUBTITLE_ID);
-  const heroImageEl = document.querySelector('.c-news-image-placeholder--detail');
+  const heroImageEl = document.querySelector('.c-news-detail__hero-image');
 
   const category = detectCategory(article);
 
@@ -139,14 +140,17 @@ function renderArticle(article, store) {
       heroImageEl.innerHTML =
         '<div class="c-news-image-placeholder c-news-image-placeholder--detail" style="--hue:' +
         hue +
-        'deg" style="display:none;"></div>' +
+        'deg;display:none;"></div>' +
         '<img src="' +
         escapeHtml(article.imageUrl) +
         '" alt="' +
         escapeHtml(article.title) +
         '" class="c-news-detail-image-img" loading="eager" onerror="this.style.display=\'none\';var p=this.previousElementSibling;if(p)p.style.display=\'block\';">';
     } else {
-      heroImageEl.style.setProperty('--hue', hue + 'deg');
+      heroImageEl.innerHTML =
+        '<div class="c-news-image-placeholder c-news-image-placeholder--detail" style="--hue:' +
+        hue +
+        'deg"></div>';
     }
   }
 }
@@ -175,7 +179,7 @@ function renderRelated(articles, currentIndex) {
         (imageUrl
           ? '<div class="c-news-image-placeholder" style="aspect-ratio: 16 / 9; --hue:' +
             hue +
-            'deg" style="display:none;"></div>' +
+            'deg;display:none;"></div>' +
             '<img src="' +
             escapeHtml(imageUrl) +
             '" alt="' +

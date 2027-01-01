@@ -21,11 +21,34 @@ const HERO_LINK_ID = 'news-hero-link';
 const CATEGORY_GRID_ID = 'news-category-grid';
 const LIST_SUBTITLE_ID = 'news-list-subtitle';
 
+const MAX_AGE_MS = 12 * 60 * 60 * 1000;
+const FUTURE_SKEW_MS = 5 * 60 * 1000;
+
+// Only Nepali share market and gold/silver categories.
+// Priority order matters: each article is assigned to its first matching category only.
 const CATEGORIES = [
-  { key: 'share-market', label: 'Share Market', keywords: ['share', 'stock', 'nepse', 'nse', 'शेयर', 'बजार'] },
-  { key: 'gold-silver', label: 'Gold & Silver', keywords: ['gold', 'silver', 'सुन', 'चाँदी', 'bullion'] },
-  { key: 'economy', label: 'Economy', keywords: ['economy', 'economic', 'अर्थतन्त्र', 'बैंक', 'ब्याज', 'मुद्रा', 'रुपैयाँ'] },
-  { key: 'markets', label: 'Markets', keywords: ['market', 'price', 'rate', 'mūlya', 'दर', 'trade', 'trading'] },
+  {
+    key: 'gold-silver',
+    label: 'Gold & Silver',
+    keywords: [
+      'gold', 'silver', 'bullion', 'precious metal', 'fine gold', 'tejabi gold',
+      'fenegosida', 'tola',
+      'सुनचाँदी', 'सुनको मूल्य', 'सुनको भाउ', 'सुन र चाँदी', 'चाँदीको मूल्य', 'चाँदी',
+    ],
+  },
+  {
+    key: 'share-market',
+    label: 'Share Market',
+    keywords: [
+      'nepse', 'nepal stock exchange', 'share market', 'stock market', 'stock exchange',
+      'stock trading', 'stocks', 'ipo', 'fpo', 'dividend', 'bonus share', 'right share',
+      'rights share', 'securities', 'sebon', 'cdsc', 'meroshare', 'broker', 'equity market',
+      'listed company', 'market capitalization', 'circuit breaker', 'floor sheet',
+      'शेयर बजार', 'सेयर बजार', 'नेप्से', 'सेबोन',
+      'आइपिओ', 'आईपीओ', 'एफपिओ', 'लाभांश', 'बोनस शेयर', 'बोनस सेयर',
+      'हकप्रद', 'धितोपत्र', 'ब्रोकर',
+    ],
+  },
 ];
 
 const MOCK_ARTICLES = [
@@ -72,16 +95,54 @@ function formatDate(dateString) {
   }).format(d);
 }
 
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function matchesKeyword(text, keyword) {
+  const kw = keyword.toLowerCase();
+  if (/^[\x00-\x7F]+$/.test(kw)) {
+    return new RegExp('\\b' + escapeRegex(kw) + '\\b', 'i').test(text);
+  }
+  return text.includes(kw);
+}
+
+function isWithinLast12Hours(pubDate, now = Date.now()) {
+  if (!pubDate) return false;
+  const ts = new Date(pubDate).getTime();
+  if (Number.isNaN(ts)) return false;
+  return now - ts <= MAX_AGE_MS && ts <= now + FUTURE_SKEW_MS;
+}
+
+function filterRecentArticles(articles, now = Date.now()) {
+  if (!Array.isArray(articles)) return [];
+  return articles.filter((a) => {
+    if (!a || !isWithinLast12Hours(a.pubDate, now)) return false;
+    return CATEGORIES.some((cat) => matchesCategory(a, cat));
+  });
+}
+
 function matchesCategory(article, category) {
-  const text = (article.title + ' ' + (article.description || '') + ' ' + (article.link || '')).toLowerCase();
-  return category.keywords.some((kw) => text.includes(kw.toLowerCase()));
+  const cleanTitle = String(article.title || '').replace(/\s+-\s+[^-]+$/, '');
+  const text = (cleanTitle + ' ' + (article.description || '')).toLowerCase();
+  return category.keywords.some((kw) => matchesKeyword(text, kw));
 }
 
 function categorizeArticles(articles) {
   const categorized = {};
   CATEGORIES.forEach((cat) => {
-    categorized[cat.key] = articles.filter((a) => matchesCategory(a, cat));
+    categorized[cat.key] = [];
   });
+
+  // Assign each article exclusively to the first matching category (in priority order).
+  for (const article of articles) {
+    for (const cat of CATEGORIES) {
+      if (matchesCategory(article, cat)) {
+        categorized[cat.key].push(article);
+        break;
+      }
+    }
+  }
   return categorized;
 }
 
@@ -126,7 +187,7 @@ function renderHero(article) {
     imageEl.innerHTML = imageUrl
       ? '<div class="c-news-image-placeholder c-news-image-placeholder--hero" style="--hue:' +
         ((articleIndex(article) * 37) % 360) +
-        'deg" style="display:none;"></div>' +
+        'deg;display:none;"></div>' +
         '<img src="' +
         escapeHtml(imageUrl) +
         '" alt="' +
@@ -158,7 +219,7 @@ function renderCategorySection(category, articles) {
         (article.imageUrl
           ? '<div class="c-news-image-placeholder" style="aspect-ratio: 4 / 3; --hue:' +
             ((article.__index * 37) % 360) +
-            'deg" style="display:none;"></div>' +
+            'deg;display:none;"></div>' +
             '<img src="' +
             escapeHtml(article.imageUrl) +
             '" alt="' +
@@ -223,7 +284,7 @@ function renderStoryCard(article, index) {
       (imageUrl
         ? '<div class="c-news-image-placeholder" style="aspect-ratio: 16 / 9; --hue:' +
           hue +
-          'deg" style="display:none;"></div>' +
+          'deg;display:none;"></div>' +
           '<img src="' +
           escapeHtml(imageUrl) +
           '" alt="' +
@@ -306,7 +367,7 @@ function renderNewsList(articles) {
     updatedEl.textContent = 'Updated ' + formatDate(store.fetchedAt);
   }
   if (listSubtitleEl) {
-    listSubtitleEl.textContent = indexed.length + ' stories from Nepali financial sources';
+    listSubtitleEl.textContent = indexed.length + ' stories on Nepali share market and gold/silver (past 12h)';
   }
 
   // Wire up card clicks.
@@ -344,12 +405,12 @@ async function fetchNews() {
     const response = await fetch(NEWS_JSON_URL, { signal: AbortSignal.timeout(10000) });
     if (!response.ok) throw new Error('News JSON returned HTTP ' + response.status);
     const payload = await response.json();
-    const articles = Array.isArray(payload.articles) ? payload.articles : [];
+    const articles = filterRecentArticles(Array.isArray(payload.articles) ? payload.articles : []);
     if (articles.length > 0) {
       renderNewsList(articles);
       return;
     }
-    throw new Error('No articles in news JSON');
+    throw new Error('No articles from the past 12 hours in news JSON');
   } catch (error) {
     console.error('[news] JSON fetch failed:', error.message);
   }
@@ -357,7 +418,7 @@ async function fetchNews() {
   // Try 2: sessionStorage cache.
   try {
     const store = loadArticleStore();
-    const articles = Array.isArray(store.articles) ? store.articles : [];
+    const articles = filterRecentArticles(Array.isArray(store.articles) ? store.articles : []);
     if (articles.length > 0) {
       renderNewsList(articles);
       return;

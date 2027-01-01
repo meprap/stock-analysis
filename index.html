@@ -28,46 +28,7 @@
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <header class="c-masthead">
-      <div class="c-masthead__inner container-fluid row g-5">
-        <div class="c-masthead__brand d-flex align-items-center gap-2 col">
-          <span class="c-masthead__mark" aria-hidden="true">
-            <svg class="c-icon c-icon--lg c-icon--accent" viewBox="0 0 24 24" focusable="false">
-              <circle cx="12" cy="12" r="9" fill="none"/>
-              <polyline points="6 18 9 13 12 16 15 11 18 8" fill="none"/>
-            </svg>
-          </span>
-          <div>
-            <p class="c-masthead__eyebrow">NEPSE market intelligence</p>
-            <h1 class="c-masthead__title h3">NEPSE 30-Day Signal &amp; Top 10 Screener</h1>
-          </div>
-        </div>
-        <div class="c-masthead__meta col-auto">
-          <p id="last-updated" class="c-masthead__updated"></p>
-          <button
-            id="js-theme-toggle"
-            class="c-button c-button--icon js-theme-toggle"
-            type="button"
-            aria-label="Switch to dark mode"
-          >
-            <span class="js-theme-icon" aria-hidden="true">☾</span>
-          </button>
-        </div>
-      </div>
-      <nav class="c-nav" aria-label="Main navigation">
-        <div class="container-fluid">
-          <ul class="c-nav__list">
-            <li><a class="c-nav__link" href="#live-index-heading">NEPSE Index</a></li>
-            <li><a class="c-nav__link" href="#kpi-heading">Market summary</a></li>
-            <li><a class="c-nav__link" href="#market-prediction-heading">Market outlook</a></li>
-            <li><a class="c-nav__link" href="#top10-heading">Top 10</a></li>
-            <li><a class="c-nav__link" href="#top10-losers-heading">Top 10 losers</a></li>
-            <li><a class="c-nav__link" href="#screener-heading">Screener</a></li>
-            <li><a class="c-nav__link" href="news.html">News</a></li>
-          </ul>
-        </div>
-      </nav>
-    </header>
+    <header id="site-header"></header>
 
     <main id="main" class="container-fluid">
       <div
@@ -273,6 +234,15 @@
 
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.js"></script>
+    <script type="module">
+      import { renderHeader } from './js/ui/header.js';
+      renderHeader(document.getElementById('site-header'), {
+        brandLabel: 'NEPSE market intelligence',
+        brandTitle: 'NEPSE 30-Day Signal &amp; Top 10 Screener',
+        brandUrl: '/',
+        activePage: 'home',
+      });
+    </script>
     <script type="module" src="js/app.js"></script>
   </body>
 </html>
