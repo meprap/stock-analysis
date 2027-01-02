@@ -21,11 +21,11 @@ export function renderHeader(container, options = {}) {
   const base = isNews ? '../' : '/';
 
   const dropdownItems = [
-    { label: 'Market Summary', href: base + 'index.html#kpi-heading' },
-    { label: 'Market Outlook', href: base + 'index.html#market-prediction-heading' },
-    { label: 'Top 10', href: base + 'index.html#top10-heading' },
-    { label: 'Top 10 Losers', href: base + 'index.html#top10-losers-heading' },
-    { label: 'Screener', href: base + 'index.html#screener-heading' },
+    { label: 'Market Summary', href: '/' },
+    { label: 'Market Outlook', href: '/' },
+    { label: 'Top 10', href: '/' },
+    { label: 'Top 10 Losers', href: '/' },
+    { label: 'Screener', href: '/' },
   ];
 
   const categoryPills = [
@@ -88,7 +88,6 @@ export function renderHeader(container, options = {}) {
       <nav class="c-nav" aria-label="Main navigation">
         <div class="container-fluid">
           <ul class="c-nav__list">
-            <li><a class="c-nav__link${activePage === 'home' ? ' is-active' : ''}" href="${isNews ? '../' : '/'}">Home</a></li>
             ${dropdownHtml}
             ${pillsHtml}
           </ul>
